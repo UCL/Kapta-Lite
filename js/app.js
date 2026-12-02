@@ -151,6 +151,7 @@
 		[exportHelpLink, exportHelp, $("export-help-emoji")],
 		[shareHelpLink, shareHelp, $("share-help-emoji")],
 	];
+	let autoHowTimer = null;
 	const setHelp = (helpEl, emojiEl, open) => {
 		helpEl.style.display = open ? "flex" : "none";
 		emojiEl.textContent = open ? "👇" : "👉";
@@ -162,6 +163,14 @@
 			const open = helpEl.style.display === "none";
 			helps.forEach(([, otherHelp, otherEmoji]) => setHelp(otherHelp, otherEmoji, false));
 			setHelp(helpEl, emojiEl, open);
+			// "How do I export…": after half a second, show the mobile animation unless one was chosen
+			clearTimeout(autoHowTimer);
+			if (open && helpEl === exportHelp) {
+				autoHowTimer = setTimeout(() => {
+					const chosen = exportHelp.querySelector('[data-how][aria-pressed="true"]');
+					if (exportHelp.style.display !== "none" && !chosen) exportHelp.querySelector('[data-how="mobile"]').click();
+				}, 500);
+			}
 		})
 	);
 	// "How do I export…": mobile or PC? Shows the animation for the choice.
