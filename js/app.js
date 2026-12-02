@@ -152,8 +152,9 @@
 		[shareHelpLink, shareHelp, $("share-help-emoji")],
 	];
 	const setHelp = (helpEl, emojiEl, open) => {
-		helpEl.style.display = open ? "block" : "none";
+		helpEl.style.display = open ? "flex" : "none";
 		emojiEl.textContent = open ? "👇" : "👉";
+		emojiEl.parentElement.setAttribute("aria-expanded", String(open));
 	};
 	helps.forEach(([link, helpEl, emojiEl]) =>
 		link.addEventListener("click", (e) => {
@@ -163,6 +164,13 @@
 			setHelp(helpEl, emojiEl, open);
 		})
 	);
+	// "How do I export…": mobile or PC? Shows the animation for the choice.
+	exportHelp.addEventListener("click", (e) => {
+		const choice = e.target.closest("[data-how]")?.dataset.how;
+		if (!choice) return;
+		exportHelp.querySelectorAll("[data-how]").forEach((btn) => btn.setAttribute("aria-pressed", String(btn.dataset.how === choice)));
+		exportHelp.querySelectorAll("[data-how-panel]").forEach((panel) => (panel.style.display = panel.dataset.howPanel === choice ? "block" : "none"));
+	});
 	// close when clicking outside (useClickOutside)
 	document.addEventListener("mousedown", (e) => {
 		if (sharingModal.style.display !== "none" && !sharingModal.contains(e.target) && e.target !== createBtn && !createBtn.contains(e.target)) {
@@ -180,7 +188,7 @@
 	/* ------------------------------------------------------------------
 	 * Bottom bar. Before a chat is imported: "Create WhatsApp Map".
 	 * Afterwards: back arrow | "Report" | "Data". "Report" opens the report
-	 * view; "Data" swaps the bar for a row with back, download, WhatsApp, email.
+	 * view; "Data" swaps the bar for a row with back and the download formats.
 	 * ---------------------------------------------------------------- */
 	let shareKind = null; // "data" while the share row is shown
 
@@ -193,26 +201,14 @@
 		link.href = url;
 		link.download = file.name;
 		link.click();
-		URL.revokeObjectURL(url);
+		setTimeout(() => URL.revokeObjectURL(url), 2000);
 	};
 
-	// Data: after download / WhatsApp / email is clicked, ask "GeoJSON, CSV or ZIP?"
-	const formatChooser = $("format-chooser");
-	let pendingDataAction = null;
-	const askFormat = (action) => {
-		pendingDataAction = action;
-		$("format-chooser-label").textContent = action === "download" ? "Download as" : action === "email" ? "Email as" : "Share as";
-		formatChooser.style.display = action ? "flex" : "none";
-		shareRow.querySelectorAll("[data-share]").forEach((btn) => btn.classList.toggle("is-active", btn.dataset.share === action));
-	};
-	formatChooser.addEventListener("click", (e) => {
+	// Data row: GeoJSON / CSV / ZIP download the file straight away
+	$("format-chooser").addEventListener("click", (e) => {
 		const format = e.target.closest("[data-format]")?.dataset.format;
-		const action = pendingDataAction;
-		if (!format || !action || !currentDataset) return;
-		askFormat(null);
-		if (action === "download") handleDownloadMap(format);
-		// WhatsApp / email: straight to the share sheet, or download + open the app (share.js)
-		else shareDataFile(action, format, currentData).then(showRowStatus, (err) => console.error("Error sharing data:", err));
+		if (!format || !currentDataset) return;
+		handleDownloadMap(format).catch((err) => console.error("Error downloading data:", err));
 	});
 
 	// short note above the row, e.g. "CSV file downloaded. Attach it in WhatsApp."
@@ -240,7 +236,6 @@
 	};
 	const showShareRow = (kind) => {
 		shareKind = kind;
-		askFormat(null);
 		showRowStatus("");
 		refreshCreateButton();
 	};
@@ -251,9 +246,7 @@
 	dataBtn.addEventListener("click", () => showShareRow("data"));
 	shareRow.addEventListener("click", (e) => {
 		const action = e.target.closest("[data-share]")?.dataset.share;
-		if (!action || !currentDataset) return;
 		if (action === "back") showShareRow(null);
-		else askFormat(pendingDataAction === action ? null : action); // then GeoJSON, CSV or ZIP
 	});
 
 	/* ------------------------------------------------------------------
@@ -291,7 +284,6 @@
 			}
 			currentDataset = result.data;
 			shareKind = null;
-			askFormat(null);
 			mapTitleEl.textContent = "";
 			renderData({ data: result.data, imgZip: result.imgZip }, true);
 			refreshCreateButton();

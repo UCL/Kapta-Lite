@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 	<meta charset="utf-8" />
-	<title>WhatsApp Maps – Turn a WhatsApp chat into a map</title>
+	<title>WhatsApp Maps – Private community maps</title>
 	<meta name="description" content="Turn a WhatsApp group chat into a private community map of shared locations and photos, with stats and a PDF report. Free and processed in your browser." />
 	<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 	<meta name="robots" content="index, follow" />
@@ -21,15 +21,15 @@
 	<!-- Social sharing (Open Graph / Twitter) -->
 	<meta property="og:type" content="website" />
 	<meta property="og:site_name" content="WhatsApp Maps" />
-	<meta property="og:title" content="WhatsApp Maps – Turn a WhatsApp chat into a map" />
+	<meta property="og:title" content="WhatsApp Maps – Private community maps" />
 	<meta property="og:description" content="Turn a WhatsApp group chat into a private community map of locations and photos. Free, open-source, and processed in your browser." />
 	<meta property="og:url" content="https://app.whatsappmaps.org/" />
 	<meta property="og:image" content="https://app.whatsappmaps.org/images/social-preview.png" />
 	<meta property="og:image:width" content="1200" />
 	<meta property="og:image:height" content="630" />
-	<meta property="og:image:alt" content="WhatsApp Maps – turn a WhatsApp chat into a map" />
+	<meta property="og:image:alt" content="WhatsApp Maps – Private community maps" />
 	<meta name="twitter:card" content="summary_large_image" />
-	<meta name="twitter:title" content="WhatsApp Maps – Turn a WhatsApp chat into a map" />
+	<meta name="twitter:title" content="WhatsApp Maps – Private community maps" />
 	<meta name="twitter:description" content="Turn a WhatsApp group chat into a private community map of locations and photos. Free, open-source, and processed in your browser." />
 	<meta name="twitter:image" content="https://app.whatsappmaps.org/images/social-preview.png" />
 
@@ -68,7 +68,7 @@
 		plausible.init()
 	</script>
 
-	<link rel="stylesheet" href="css/style.css?v=2026120203" />
+	<link rel="stylesheet" href="css/style.css?v=2026120217" />
 	<style>
 		html, body {
 			background-color: #2D2C2C !important;
@@ -79,7 +79,7 @@
 </head>
 <body style="background-color: #2D2C2C; margin: 0; padding: 0;">
 	<!-- Page heading for search engines and screen readers (visually hidden) -->
-	<h1 class="visually-hidden">WhatsApp Maps – turn a WhatsApp chat into a map</h1>
+	<h1 class="visually-hidden">WhatsApp Maps – Private community maps</h1>
 	<noscript>
 		<div style="padding: 2rem; color: #f0f0f0; font-family: sans-serif; text-align: center;">
 			<p><strong>WhatsApp Maps</strong> turns a WhatsApp group chat into a private community map of the locations and photos shared in it.</p>
@@ -139,24 +139,21 @@
 								<span class="map-action-label" style="color: #3a3a3a;">Report</span>
 							</button>
 							<button id="open-data" type="button" class="map-action-btn" style="display: none;">
-								<svg class="map-action-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="18" cy="5.5" r="2.6" fill="currentColor"/><circle cx="6" cy="12" r="2.6" fill="currentColor"/><circle cx="18" cy="18.5" r="2.6" fill="currentColor"/><path d="M8.300 10.800l7.400-4M8.300 13.200l7.400 4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+								<svg class="map-action-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19.5h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
 								<span class="map-action-label" style="color: #3a3a3a;">Data</span>
 							</button>
-							<!-- Shown instead of the three buttons after "Data" is clicked -->
+							<!-- Shown instead of the three buttons after "Data" is clicked: back + download formats -->
 							<div id="share-row" class="share-row" style="display: none;">
 								<p id="share-row-status" class="share-row__status" role="status" style="display: none;"></p>
-								<!-- Asked after download / WhatsApp / email is clicked -->
-								<div id="format-chooser" class="format-chooser" style="display: none;">
-									<span id="format-chooser-label">Download as</span>
-									<button type="button" class="format-btn" data-format="geojson">GeoJSON</button>
-									<button type="button" class="format-btn" data-format="csv">CSV</button>
-									<button type="button" class="format-btn" data-format="zip" title="ZIP file with the GeoJSON and the photos">ZIP</button>
-								</div>
+								<!-- Back, then the three download formats -->
 								<div class="share-row__buttons">
 									<button type="button" class="share-btn share-btn--back" data-share="back" title="Back" aria-label="Back"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-									<button type="button" class="share-btn share-btn--download" data-share="download" title="Download" aria-label="Download"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19.5h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-									<button type="button" class="share-btn share-btn--whatsapp" data-share="whatsapp" title="Share on WhatsApp" aria-label="Share on WhatsApp"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3.2a8.8 8.8 0 0 0-7.6 13.2L3.2 20.8l4.5-1.2A8.8 8.8 0 1 0 12 3.2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.3 7.6c-.5.3-1 1-.9 1.9.2 1.500 1.200 3 2.500 4.200 1.300 1.200 2.800 1.900 4 1.900.8 0 1.500-.6 1.700-1.200l.1-.7-2-1-.9 1c-1.200-.5-2.300-1.600-2.900-2.800l.9-.9-.9-2.100z" fill="currentColor"/></svg></button>
-									<button type="button" class="share-btn share-btn--email" data-share="email" title="Share by email" aria-label="Share by email"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="3.2" y="5.5" width="17.6" height="13" rx="2.4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 7.500l8 6 8-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+									<div id="format-chooser" class="format-chooser">
+										<span id="format-chooser-label">Download</span>
+										<button type="button" class="format-btn" data-format="geojson" title="Download as GeoJSON">GeoJSON</button>
+										<button type="button" class="format-btn" data-format="csv" title="Download as CSV">CSV</button>
+										<button type="button" class="format-btn" data-format="zip" title="Download a ZIP file with the GeoJSON and the photos">ZIP</button>
+									</div>
 								</div>
 							</div>
 						</div>
@@ -183,27 +180,35 @@
 							<button type="button" id="modal-more-btn" class="modal-more-btn" title="What is this?" aria-label="What is this?" aria-expanded="false" aria-controls="modal-more">?</button>
 
 							<div id="modal-more" style="display: none; flex-direction: column; gap: 10px;">
-								<p style="text-align: center;">
-									If you already have a WhatsApp chat ready to convert into a map, export it from WhatsApp and import it here.
-									<span class="how-line"><span id="export-help-emoji">👉</span> <a href="#" id="export-help-link">How do I export a WhatsApp chat?</a></span>
-								</p>
-								<p id="export-help" style="text-align: center; color: #0a4d2c; display: none;">
-									Open the WhatsApp group and click on the three dots at the top-right. Then select 'More', 'Export chat', and select 'With media'. <br>📱 On mobile, install this app and export the WhatsApp chat to this WhatsApp Maps app.<br>💻 On PC: send the exported ZIP file to your computer and import it here with 'Import chat'.
-								</p>
+								<button type="button" class="how-btn" id="export-help-link" aria-expanded="false" aria-controls="export-help"><span id="export-help-emoji">👉</span> How do I export a WhatsApp chat?</button>
+								<div id="export-help" class="how-export" style="display: none;">
+									<!-- Mobile or PC? The matching animation shows after the choice -->
+									<div class="how-choice" role="group" aria-label="Where are you exporting the chat?">
+										<button type="button" class="how-choice__btn" data-how="mobile" aria-pressed="false">📱 On mobile</button>
+										<button type="button" class="how-choice__btn" data-how="pc" aria-pressed="false">💻 On PC</button>
+									</div>
+									<figure class="how-gif" data-how-panel="mobile" style="display: none;">
+										<!-- hidden by js/pwa.js when the app is already installed -->
+										<figcaption id="how-install-note">📲 Install this app first</figcaption>
+										<img src="images/how-export-mobile.gif?v=4" width="360" height="600" loading="lazy" alt="On mobile: open the WhatsApp group, tap the three dots, More, Export chat, With media, then send it to the WhatsApp Maps app." />
+									</figure>
+									<figure class="how-gif" data-how-panel="pc" style="display: none;">
+										<img src="images/how-export-pc.gif?v=4" width="360" height="600" loading="lazy" alt="On PC: open the WhatsApp group, tap the three dots, More, Export chat, With media, send the ZIP file to yourself, then on your computer tap Import chat and pick the ZIP." />
+									</figure>
+								</div>
 
-								<p style="text-align: center;">
-									If you don't have it yet, start collecting data points in your WhatsApp chat with your community.
-									<span class="how-line"><span id="share-help-emoji">👉</span> <a href="#" id="share-help-link">How do people collect data points in WhatsApp?</a></span>
-								</p>
-								<p id="share-help" style="text-align: center; color: #0a4d2c; display: none;">
-									Three simple steps: 1. Tap the Clip 📎. 2. Then tap Location 📍 and select Share Location. Make sure you do NOT select ❌ Live Location. 3. Then take a photo 📸.
-								</p>
+								<button type="button" class="how-btn" id="share-help-link" aria-expanded="false" aria-controls="share-help"><span id="share-help-emoji">👉</span> How do people collect data points in WhatsApp?</button>
+								<div id="share-help" class="how-gifs" style="display: none;">
+									<figure class="how-gif">
+										<img src="images/how-collect-data.gif?v=4" width="360" height="600" loading="lazy" alt="In the group chat, tap the clip, tap Location and send your current location (not live location), then take a photo." />
+									</figure>
+								</div>
 
 								<p style="text-align: center; font-size: 0.85rem; color: #4a4a4a; margin-top: 14px;">
-									🔒 Only you can view the data you import here. Your chat is processed in your browser. 
-									<a href="https://github.com/UCL/wamaps/tree/v3.1" target="_blank" rel="noopener noreferrer">WhatsApp Maps is open-source</a>. <br><br>
+									🔒 WhatsApp Maps cannot see the chats that you import here. 
+									<a href="https://github.com/UCL/wamaps/tree/v3.1" target="_blank" rel="noopener noreferrer">Check the code</a>. <br><br>
 									📖 Read the short article
-									<a href="https://uclexcites.blog/2024/06/26/whatsapp-maps-connecting-users-and-producers-of-ground-information/" target="_blank" rel="noopener noreferrer">WhatsApp Maps? Connecting users and producers of ground information</a>.
+									<a href="https://uclexcites.blog/2024/06/26/whatsapp-maps-connecting-users-and-producers-of-ground-information/" target="_blank" rel="noopener noreferrer">WhatsApp Maps? Connecting...</a>
 								</p>
 								<p style="text-align: center; font-size: 0.85rem; color: #4a4a4a; margin: 0;">
 									✉️ <a href="#" id="contact-link">Get in touch</a>
@@ -278,20 +283,19 @@
 
 		<!-- "Your map is loading" message -->
 		<div id="loadingMessage" class="loading-message" style="background-color: #25D365; color: white; padding: 1rem; text-align: center; display: none; flex-direction: column; align-items: center; gap: 0.5rem; position: fixed; top: 20%; left: 50%; transform: translate(-50%, -50%); z-index: 10001; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.3);">
-			<span style="color: #3a3a3a;">Your Map is loading. This might take a few seconds.</span>
-			<img src="images/checkingPw.gif" alt="Loading animation" style="width: 40px; height: 40px;" />
+			<img src="images/checkingPw.gif" alt="Your map is loading" style="width: 40px; height: 40px;" />
 		</div>
 	</div>
 
 	<!-- The ?v= number makes browsers fetch all files of one release together.
 	     Change it (here and on the stylesheet link) whenever a file changes. -->
-	<script src="js/config.js?v=2026120203"></script>
-	<script src="js/utils.js?v=2026120203"></script>
-	<script src="js/import_whatsapp.js?v=2026120203"></script>
-	<script src="js/map.js?v=2026120203"></script>
-	<script src="js/report.js?v=2026120203"></script>
-	<script src="js/share.js?v=2026120203"></script>
-	<script src="js/pwa.js?v=2026120203"></script>
-	<script src="js/app.js?v=2026120203"></script>
+	<script src="js/config.js?v=2026120217"></script>
+	<script src="js/utils.js?v=2026120217"></script>
+	<script src="js/import_whatsapp.js?v=2026120217"></script>
+	<script src="js/map.js?v=2026120217"></script>
+	<script src="js/report.js?v=2026120217"></script>
+	<script src="js/share.js?v=2026120217"></script>
+	<script src="js/pwa.js?v=2026120217"></script>
+	<script src="js/app.js?v=2026120217"></script>
 </body>
 </html>

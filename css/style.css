@@ -511,7 +511,7 @@ body {
         right: 0.8rem;
         z-index: 1000;
         top: 0.8rem;
-        background-color: rgb(252, 251, 251);
+        background-color: #e7fbe9;
         /* border-color: #3a3a3a; */
         width: 2rem;
         height: 2rem;
@@ -1925,7 +1925,7 @@ body {
 
 .report-toolbar__title {
     color: var(--wa-green);
-    font-size: 1.1rem;
+    font-size: 1.5rem;
     font-weight: 500;
 }
 
@@ -2394,6 +2394,7 @@ body {
 .contact-actions {
     display: flex;
     justify-content: center;
+    align-items: flex-end; /* the animations line up even when one caption has a note */
     gap: 10px;
 }
 
@@ -2458,7 +2459,7 @@ body {
     width: 3rem;
     height: 3rem;
     padding: 0;
-    border: none;
+    border: 1px solid #ffffff;
     border-radius: 50%;
     background-color: #3a3a3a; /* dark grey */
     color: #ffffff;
@@ -2488,14 +2489,31 @@ body {
     color: #06331d;
 }
 
-/* the two "How…" questions */
-#export-help-link,
-#share-help-link {
-    font-style: italic;
+/* the two "How…" questions: buttons, lower than "Import chat" / "Open demo chat" (45px) */
+.how-btn {
+    align-self: center;
+    min-height: 36px;
+    max-width: 100%;
+    padding: 6px 16px;
+    border: none;
+    border-radius: 18px;
+    background-color: #17a84b; /* a bit darker than the dialog's green */
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 700;
+    line-height: 1.2;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.how-btn:hover,
+.how-btn[aria-expanded="true"] {
+    background-color: #0f8a3b;
 }
 
 
-/* Spacing around the "How…" questions in the Create modal */
+/* Spacing in the "?" part of the Create modal */
 #modal-more {
     gap: 14px !important;
 }
@@ -2504,19 +2522,83 @@ body {
     margin: 0;
 }
 
-#modal-more .how-line {
+/* The animations shown under each "How…" question */
+#modal-more .how-gifs {
+    display: flex;
+    justify-content: center;
+    align-items: flex-end; /* the animations line up even when one caption has a note */
+    gap: 10px;
+}
+
+/* "How do I export…": choose mobile or PC, then one animation */
+#modal-more .how-export {
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+
+#modal-more .how-export .how-gif {
+    flex: none;
+    width: 220px;
+    max-width: 100%;
+}
+
+.how-choice {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+}
+
+.how-choice__btn {
+    height: 2.3rem;
+    padding: 0 1rem;
+    border: 2px solid #0a4d2c;
+    border-radius: 1.15rem;
+    background-color: transparent;
+    color: #0a4d2c;
+    font-family: inherit;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.how-choice__btn:hover,
+.how-choice__btn[aria-pressed="true"] {
+    background-color: #0a4d2c;
+    color: #ffffff;
+}
+
+#modal-more .how-gif {
+    flex: 0 1 220px;
+    min-width: 0;
+    margin: 0;
+    text-align: center;
+}
+
+#modal-more .how-gif figcaption {
+    margin-bottom: 4px;
+    color: #0a4d2c;
+    font-size: 0.9rem;
+    font-weight: 700;
+}
+
+#modal-more #how-install-note {
+    margin-bottom: 8px;
+    font-size: 1.1rem;
+}
+
+#modal-more .how-gif img {
     display: block;
-    margin-top: 0.7rem; /* more room between the text and its question */
+    width: 100%;
+    height: auto;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
 }
 
-#export-help,
-#share-help {
-    margin-top: -8px !important; /* instructions sit close under their question */
-}
 
-
-/* Data: "GeoJSON or CSV?" shown above the row after download / WhatsApp / email is clicked */
+/* Data: "Download GeoJSON / CSV / ZIP" pill next to the back button */
 .format-chooser {
+    display: flex;
     align-items: center;
     gap: 0.5rem;
     padding: 0.4rem 0.5rem 0.4rem 0.9rem;

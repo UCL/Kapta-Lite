@@ -39,6 +39,24 @@ async function takeSharedFiles() {
 function initPwa(loadFile) {
 	const isStandalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
 
+	/* "Install this app first" (above the mobile export animation) is only for
+	   devices without the app. Android shares storage between the browser and
+	   the installed app, so the flag also hides it in the browser there. */
+	const INSTALLED_KEY = "wamaps-installed";
+	const markInstalled = () => {
+		try {
+			localStorage.setItem(INSTALLED_KEY, "1");
+		} catch (err) {}
+		const note = document.getElementById("how-install-note");
+		if (note) note.style.display = "none";
+	};
+	let wasInstalled = false;
+	try {
+		wasInstalled = localStorage.getItem(INSTALLED_KEY) === "1";
+	} catch (err) {}
+	if (isStandalone || wasInstalled) markInstalled();
+	window.addEventListener("appinstalled", markInstalled);
+
 	const open = async (files) => {
 		try {
 			const file = await fileToImport(files);
@@ -77,6 +95,12 @@ function initPwa(loadFile) {
 	window.addEventListener("beforeinstallprompt", (e) => {
 		e.preventDefault(); // keep the browser's own mini-infobar away
 		installPrompt = e;
+		// the browser only offers to install when the app is not installed (e.g. it was removed)
+		try {
+			localStorage.removeItem(INSTALLED_KEY);
+		} catch (err) {}
+		const note = document.getElementById("how-install-note");
+		if (note && !isStandalone) note.style.display = "";
 		installBtn.style.display = "";
 	});
 	installBtn.addEventListener("click", async () => {

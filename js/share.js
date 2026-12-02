@@ -413,7 +413,7 @@
 		const mid = (f.y + f.bottom) / 2;
 		drawPin(ctx, W / 2, mid - 330, 70);
 		ctx.textAlign = "center";
-		const t = fitText(ctx, "Turn your WhatsApp chat into a map", f.w, { size: 84, min: 60, maxLines: 3 });
+		const t = fitText(ctx, "Private community maps", f.w, { size: 84, min: 60, maxLines: 3 });
 		ctx.fillStyle = INK;
 		let y = drawLines(ctx, t.lines, W / 2, mid - 130, t.lineH) + 40;
 
@@ -655,13 +655,22 @@
 				: `\n\nOpen the attached file at ${APP_URL} to explore the map.`;
 
 		// decided before any waiting, while the click still allows opening a window
-		const shareable = canShareFiles([new File(["x"], `x.${format}`, { type: DATA_TYPES[format] })]);
+		let shareable = canShareFiles([new File(["x"], `x.${format}`, { type: DATA_TYPES[format] })]);
+		// Chrome on Android only shares a fixed list of file types (images, audio,
+		// video, PDF, .txt, .csv, .html): no .geojson. GeoJSON is text, so it goes
+		// as "….geojson.txt", which WhatsApp Maps opens like a .geojson file.
+		const asText = !shareable && format === "geojson" && canShareFiles([new File(["x"], "x.txt", { type: "text/plain" })]);
+		if (asText) {
+			shareable = true;
+			text = text.replace("Open the attached file", "Open the attached .txt file (it holds the map data)");
+		}
 		if (!shareable) {
 			if (network === "email") window.open(`mailto:?subject=${encodeURIComponent("A WhatsApp Map")}&body=${encodeURIComponent(text)}`, "_self");
 			else window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener");
 		}
 
-		const file = format === "zip" ? await mapDataZip(dataset.data, dataset.imgZip) : mapDataFile(dataset.data, format);
+		let file = format === "zip" ? await mapDataZip(dataset.data, dataset.imgZip) : mapDataFile(dataset.data, format);
+		if (asText) file = new File([file], `${file.name}.txt`, { type: "text/plain" });
 		if (shareable) {
 			try {
 				await navigator.share({ files: [file], text });
