@@ -1,4 +1,4 @@
-This software is a simplified version of Kapta, a project that started in 2021 and ended in 2025. https://github.com/UCL/captallite
+This software is a simplified version of Kapta, a project that started in 2021 and ended in 2025. [https://github.com/UCL/Kapta-Lite](https://github.com/UCL/Kapta-Lite)
 
 For more information:
 
