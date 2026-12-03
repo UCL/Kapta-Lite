@@ -231,7 +231,7 @@
 	/* ------------------------------------------------------------------
 	 * "Share map" view (the "Map" button). Two numbered steps:
 	 * "Generate shareable link" encrypts and uploads the map and its photos
-	 * (js/private.js). "Share your map" opens WhatsApp with a message that
+	 * (js/private.js). "Share map link" opens WhatsApp with a message that
 	 * holds the link; it is only enabled once the link exists. Below: the
 	 * downloads.
 	 * ---------------------------------------------------------------- */
@@ -261,6 +261,8 @@
 	// the link. The number of a finished step 1 becomes a tick.
 	const shareStep1 = $("share-step-1");
 	const shareStep2 = $("share-step-2");
+	const shareLinkRow = $("share-link");
+	const shareLinkText = $("share-link-text");
 	const refreshShareButtons = () => {
 		const ready = linkIsCurrent();
 		shareGenerateBtn.disabled = uploading || ready;
@@ -269,7 +271,36 @@
 		shareStep1.classList.toggle("is-done", ready);
 		shareStep1.querySelector(".share-step__num").textContent = ready ? "✓" : "1";
 		shareStep2.classList.toggle("is-active", ready);
+		// the link itself, under "Your link is ready."
+		shareLinkRow.style.display = ready ? "flex" : "none";
+		shareLinkText.textContent = ready ? linkShare.url : "";
 	};
+
+	// Copy button next to the link
+	const shareLinkCopy = $("share-link-copy");
+	let copyDoneTimer = null;
+	shareLinkCopy.addEventListener("click", async () => {
+		if (!linkIsCurrent()) return;
+		try {
+			await navigator.clipboard.writeText(linkShare.url);
+		} catch (err) {
+			// older browsers, or no clipboard permission
+			const box = document.createElement("textarea");
+			box.value = linkShare.url;
+			box.style.cssText = "position: fixed; opacity: 0;";
+			document.body.appendChild(box);
+			box.select();
+			document.execCommand("copy");
+			box.remove();
+		}
+		shareLinkCopy.classList.add("is-done");
+		shareLinkCopy.title = "Copied";
+		clearTimeout(copyDoneTimer);
+		copyDoneTimer = setTimeout(() => {
+			shareLinkCopy.classList.remove("is-done");
+			shareLinkCopy.title = "Copy the link";
+		}, 1500);
+	});
 
 	// Opens the view. Nothing is encrypted or uploaded yet: that starts with
 	// "Generate shareable link".
@@ -313,7 +344,7 @@
 	}
 	shareGenerateBtn.addEventListener("click", generateLink);
 
-	// "Share your map": WhatsApp with the message "Open this <group> WhatsApp
+	// "Share map link": WhatsApp with the message "Open this <group> WhatsApp
 	// Map", an empty line, the private link
 	shareSendBtn.addEventListener("click", () => {
 		if (!linkIsCurrent()) return;

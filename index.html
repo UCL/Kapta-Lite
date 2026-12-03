@@ -71,10 +71,10 @@
 	<!-- Privacy-friendly analytics by Plausible -->
 	<!-- js/boot.js runs first: it takes the key of a private map link out of the
 	     address bar and tells the analytics below to send only the page's path. -->
-	<script src="js/boot.js?v=2026120343"></script>
+	<script src="js/boot.js?v=2026120346"></script>
 	<script async src="https://plausible.io/js/pa-QduxjHDqhSJD-xbl4uDZG.js"></script>
 
-	<link rel="stylesheet" href="css/style.css?v=2026120343" />
+	<link rel="stylesheet" href="css/style.css?v=2026120346" />
 	<style>
 		html, body {
 			background-color: #2D2C2C !important;
@@ -258,18 +258,26 @@
 					<li id="share-step-1" class="share-step is-active">
 						<span class="share-step__num" aria-hidden="true">1</span>
 						<div class="share-step__body">
-							<button id="share-generate" type="button" class="report-toolbar__btn report-toolbar__btn--primary share-send share-send--generate">Generate shareable link</button>
+							<button id="share-generate" type="button" class="report-toolbar__btn report-toolbar__btn--primary share-send">Generate shareable link</button>
 							<div class="share-panel__busy">
 								<!-- Fills up while the map is encrypted and uploaded -->
 								<div id="share-progress" class="share-progress" role="progressbar" aria-label="Encrypting your map" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" style="display: none;"><div id="share-progress-bar" class="share-progress__bar"></div></div>
 								<p id="share-view-status" class="share-panel__status" role="status"></p>
+							</div>
+							<!-- The link, once it exists, with a button to copy it -->
+							<div id="share-link" class="share-link" style="display: none;">
+								<span id="share-link-text" class="share-link__text"></span>
+								<button type="button" id="share-link-copy" class="share-link__copy" title="Copy the link" aria-label="Copy the link">
+									<svg class="share-link__icon-copy" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="8.500" y="8.500" width="11" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.500 5.500v-.5a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+									<svg class="share-link__icon-done" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg>
+								</button>
 							</div>
 						</div>
 					</li>
 					<li id="share-step-2" class="share-step">
 						<span class="share-step__num" aria-hidden="true">2</span>
 						<div class="share-step__body">
-							<button id="share-send" type="button" class="report-toolbar__btn report-toolbar__btn--primary share-send" disabled>Share your map</button>
+							<button id="share-send" type="button" class="report-toolbar__btn report-toolbar__btn--primary share-send" disabled>Share map link</button>
 						</div>
 					</li>
 				</ol>
@@ -377,14 +385,14 @@
 
 	<!-- The ?v= number makes browsers fetch all files of one release together.
 	     Change it (here and on the stylesheet link) whenever a file changes. -->
-	<script src="js/config.js?v=2026120343"></script>
-	<script src="js/utils.js?v=2026120343"></script>
-	<script src="js/import_whatsapp.js?v=2026120343"></script>
-	<script src="js/map.js?v=2026120343"></script>
-	<script src="js/report.js?v=2026120343"></script>
-	<script src="js/share.js?v=2026120343"></script>
-	<script src="js/private.js?v=2026120343"></script>
-	<script src="js/pwa.js?v=2026120343"></script>
-	<script src="js/app.js?v=2026120343"></script>
+	<script src="js/config.js?v=2026120346"></script>
+	<script src="js/utils.js?v=2026120346"></script>
+	<script src="js/import_whatsapp.js?v=2026120346"></script>
+	<script src="js/map.js?v=2026120346"></script>
+	<script src="js/report.js?v=2026120346"></script>
+	<script src="js/share.js?v=2026120346"></script>
+	<script src="js/private.js?v=2026120346"></script>
+	<script src="js/pwa.js?v=2026120346"></script>
+	<script src="js/app.js?v=2026120346"></script>
 </body>
 </html>
