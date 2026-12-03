@@ -542,7 +542,7 @@
 			paper.appendChild(gallery);
 		}
 
-		paper.appendChild(atom(el("p", "report-footer", "Made with WhatsApp Maps. This report was generated in your browser from the imported chat.")));
+		paper.appendChild(atom(el("p", "report-footer", "Made with WhatsApp Maps.")));
 	}
 
 	/* ------------------------------------------------------------------
