@@ -48,10 +48,17 @@
 	/* ------------------------------------------------------------------
 	 * Splash loader (Loader.jsx: hidden after 1800 ms, then brand appears)
 	 * ---------------------------------------------------------------- */
+	// The green "Your map is loading" box waits for the splash to finish: a map
+	// that starts loading straight away (opened from a link, or a file shared to
+	// the app) must not show it on top of the splash.
+	let splashDone = false;
+	let loadingWanted = false;
 	setTimeout(() => {
 		loaderEl.style.display = "none";
 		brandEl.style.display = "flex";
 		map.invalidateSize();
+		splashDone = true;
+		if (loadingWanted) showLoadingMessage(true);
 	}, 1800);
 
 	/* ------------------------------------------------------------------
@@ -226,13 +233,20 @@
 	const shareText = $("share-message-text");
 	const shareLink = $("share-message-link");
 	const shareViewStatus = $("share-view-status");
-	const shareViewLoading = $("share-view-loading");
+	const shareProgress = $("share-progress");
+	const shareProgressBar = $("share-progress-bar");
 	const shareSendBtn = $("share-send");
 	const shareDownloadStatus = $("share-download-status");
 
-	const setShareStatus = (text, busy) => {
+	// percent (0-100) shows the progress bar; without it the bar is hidden
+	const setShareStatus = (text, percent) => {
 		shareViewStatus.textContent = text || "";
-		shareViewLoading.style.display = busy ? "" : "none";
+		const busy = typeof percent === "number";
+		shareProgress.style.display = busy ? "" : "none";
+		if (busy) {
+			shareProgressBar.style.width = `${percent}%`;
+			shareProgress.setAttribute("aria-valuenow", String(percent));
+		}
 	};
 	// the text box is as tall as its text
 	const fitShareText = () => {
@@ -297,9 +311,10 @@
 		uploading = true;
 		try {
 			const dataset = currentDataset;
-			const { url } = await PrivateShare.upload(dataset, currentData.imgZip, name, (done, total) =>
-				setShareStatus(`Encrypting and uploading your map… ${Math.round((done / total) * 100)}%`, true)
-			);
+			const { url } = await PrivateShare.upload(dataset, currentData.imgZip, name, (done, total) => {
+				const percent = Math.round((done / total) * 100);
+				setShareStatus(`Encrypting your map… ${percent}%`, percent);
+			});
 			linkShare = { dataset, url };
 			if (dataset === currentDataset) showShareLink();
 		} catch (err) {
@@ -358,7 +373,8 @@
 	});
 
 	const showLoadingMessage = (visible) => {
-		loadingMessageEl.style.display = visible ? "flex" : "none";
+		loadingWanted = visible;
+		loadingMessageEl.style.display = visible && splashDone ? "flex" : "none";
 	};
 
 	async function loadFile(file) {

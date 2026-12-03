@@ -432,7 +432,8 @@
 		ctx.textAlign = "left";
 	}
 
-	async function buildReportSlides(d, [W, H]) {
+	// onProgress(fraction 0..1): loading the photos is the first 40%, drawing the slides the rest
+	async function buildReportSlides(d, [W, H], onProgress = () => {}) {
 		d.timeline = R.buildTimeline(d.stats.dates);
 		d.words = R.topEntries(d.stats.words, 7);
 		d.emojis = R.topEntries(d.stats.emojis, 6);
@@ -441,7 +442,13 @@
 		if (d.timeline) painters.push((f) => timelineSlide(f, d));
 		if (d.words.length >= 3) painters.push((f) => wordsSlide(f, d));
 
-		const photos = await R.loadPhotos(d.points, d.dataset.imgZip, { limit: MAX_SLIDES - painters.length - 1, maxPx: 1400, spread: true });
+		const photos = await R.loadPhotos(d.points, d.dataset.imgZip, {
+			limit: MAX_SLIDES - painters.length - 1,
+			maxPx: 1400,
+			spread: true,
+			onProgress: (done, total) => onProgress(total ? (0.4 * done) / total : 0.4),
+		});
+		onProgress(0.4);
 		const backgrounds = new Map();
 		for (const photo of photos) {
 			photo.img = await R.loadImage(photo.src, false);
@@ -456,6 +463,7 @@
 			const f = frame(W, H, i, painters.length, backgrounds.get(painters[i]));
 			await painters[i](f);
 			canvases.push(f.canvas);
+			onProgress(0.4 + (0.6 * (i + 1)) / painters.length);
 		}
 		return canvases;
 	}
@@ -487,21 +495,27 @@
 	}
 
 	// The report slides for one network: files to hand over and canvases to preview.
-	async function buildAssets(network, d) {
+	// onProgress(fraction 0..1): the slides are the first 90%, turning them into files the rest
+	async function buildAssets(network, d, onProgress = () => {}) {
 		const net = NETWORKS[network];
 		const n = (count) => `${count} ${count === 1 ? "slide" : "slides"}`;
 
-		const canvases = await buildReportSlides(d, net.slide);
+		const canvases = await buildReportSlides(d, net.slide, (fraction) => onProgress(0.9 * fraction));
 		if (network === "linkedin") {
 			if (!window.jspdf) throw new Error("PDF tools not loaded");
+			const pdf = slidesToPdf(canvases, net.slide, exportFilename("linkedin_carousel", "pdf"));
+			onProgress(1);
 			return {
-				files: [slidesToPdf(canvases, net.slide, exportFilename("linkedin_carousel", "pdf"))],
+				files: [pdf],
 				previews: canvases,
 				tip: `LinkedIn turns a PDF into a swipeable carousel. Download this PDF (${n(canvases.length)}), start a post, choose “Add a document” and upload it.`,
 			};
 		}
 		const files = [];
-		for (let i = 0; i < canvases.length; i++) files.push(await canvasToFile(canvases[i], `WhatsAppMaps_${network}_${R.pad(i + 1)}.jpg`));
+		for (let i = 0; i < canvases.length; i++) {
+			files.push(await canvasToFile(canvases[i], `WhatsAppMaps_${network}_${R.pad(i + 1)}.jpg`));
+			onProgress(0.9 + (0.1 * (i + 1)) / canvases.length);
+		}
 		const tips = {
 			instagram: `A carousel of ${n(files.length)} (4:5). On a phone, tap Share and pick Instagram; or download the images and add them to a new post in this order.`,
 			facebook: `${files.length} square images for a Facebook post. Share them, or download them and add them to a new post in this order.`,
@@ -567,9 +581,20 @@
 	 * ---------------------------------------------------------------- */
 	const socialSlides = $("report-social-slides");
 	const socialStatus = $("report-social-status");
-	const socialLoading = $("report-social-loading");
+	const socialProgress = $("report-social-progress");
+	const socialProgressBar = $("report-social-progress-bar");
+	// percent (0-100) shows the progress bar; without it the bar is hidden
+	const setSocialProgress = (percent) => {
+		const busy = typeof percent === "number";
+		socialProgress.style.display = busy ? "" : "none";
+		if (!busy) return;
+		socialProgressBar.style.width = `${percent}%`;
+		socialProgress.setAttribute("aria-valuenow", String(percent));
+		socialStatus.textContent = `Preparing the slides… ${percent}%`;
+	};
 	const socialButtons = $("report-social-buttons");
 	let socialToken = 0;
+	let socialShown = null; // the network whose slides are being prepared or shown
 	let socialData = null;
 	let socialCache = {}; // network -> Promise of its assets
 	let socialUrls = [];
@@ -583,17 +608,22 @@
 	async function showSocial(network, deliver) {
 		if (!socialData) return;
 		const my = ++socialToken;
+		socialShown = network;
 		socialButtons.querySelectorAll("[data-network]").forEach((btn) => btn.classList.toggle("is-active", btn.dataset.network === network));
-		socialStatus.textContent = "Preparing…";
-		socialLoading.style.display = "block";
+		setSocialProgress(0);
 		try {
-			if (!socialCache[network]) socialCache[network] = buildAssets(network, socialData);
+			// the bar only follows the network that is being shown
+			if (!socialCache[network]) {
+				socialCache[network] = buildAssets(network, socialData, (fraction) => {
+					if (socialShown === network && socialData) setSocialProgress(Math.round(fraction * 100));
+				});
+			}
 			const assets = await socialCache[network];
 			if (my !== socialToken) return;
 			clearSocial();
 			renderPreviews(socialSlides, assets.previews, socialUrls);
 			socialSlides.scrollLeft = 0;
-			socialLoading.style.display = "none";
+			setSocialProgress(null);
 			socialStatus.textContent = "";
 			if (!deliver) return;
 			const result = await deliverFiles(assets.files, assets.zipName);
@@ -606,7 +636,7 @@
 			console.error("Error preparing slides:", err);
 			delete socialCache[network];
 			if (my !== socialToken) return;
-			socialLoading.style.display = "none";
+			setSocialProgress(null);
 			socialStatus.textContent = "Sorry, the slides could not be prepared. Please try again.";
 		}
 	}
@@ -629,7 +659,7 @@
 		socialToken++;
 		socialData = null;
 		socialCache = {};
-		socialLoading.style.display = "none";
+		setSocialProgress(null);
 		clearSocial();
 	};
 

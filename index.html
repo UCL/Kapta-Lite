@@ -73,10 +73,10 @@
 	<!-- Privacy-friendly analytics by Plausible -->
 	<!-- js/boot.js runs first: it takes the key of a private map link out of the
 	     address bar and tells the analytics below to send only the page's path. -->
-	<script src="js/boot.js?v=2026120322"></script>
+	<script src="js/boot.js?v=2026120326"></script>
 	<script async src="https://plausible.io/js/pa-QduxjHDqhSJD-xbl4uDZG.js"></script>
 
-	<link rel="stylesheet" href="css/style.css?v=2026120322" />
+	<link rel="stylesheet" href="css/style.css?v=2026120326" />
 	<style>
 		html, body {
 			background-color: #2D2C2C !important;
@@ -251,7 +251,8 @@
 			<section class="report-section">
 				<h2 class="report-section__title">Your message</h2>
 				<div class="share-panel__busy">
-					<img id="share-view-loading" src="images/checkingPw.gif" alt="" width="40" height="40" style="display: none;" />
+					<!-- Fills up while the map is encrypted and uploaded -->
+					<div id="share-progress" class="share-progress" role="progressbar" aria-label="Encrypting your map" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" style="display: none;"><div id="share-progress-bar" class="share-progress__bar"></div></div>
 					<p id="share-view-status" class="share-panel__status" role="status"></p>
 				</div>
 				<!-- The message as it will be sent: the text can be edited, the link cannot -->
@@ -271,7 +272,7 @@
 
 			<section class="report-section share-notes">
 				<h2 class="report-section__title">🔒 End-to-end encrypted</h2>
-				<p>This map is end-to-end encrypted: only the people with this link can view the map. Not even the WhatsApp Maps team can view your data.</p>
+				<p>This map is end-to-end encrypted: only the people with this link can view the map. Not even we can view your data.</p>
 			</section>
 
 			<section class="report-section share-notes">
@@ -304,8 +305,9 @@
 			<section class="report-section">
 				<h2 class="report-section__title">Social media format</h2>
 				<div id="report-social-slides" class="share-slides"></div>
-				<div class="share-panel__progress">
-					<img id="report-social-loading" src="images/checkingPw.gif" alt="" width="40" height="40" style="display: none;" />
+				<div class="share-panel__busy">
+					<!-- Fills up while the slides are prepared -->
+					<div id="report-social-progress" class="share-progress" role="progressbar" aria-label="Preparing the slides" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" style="display: none;"><div id="report-social-progress-bar" class="share-progress__bar"></div></div>
 					<p id="report-social-status" class="share-panel__status" role="status"></p>
 				</div>
 				<div id="report-social-buttons" class="report-section__buttons">
@@ -357,14 +359,14 @@
 
 	<!-- The ?v= number makes browsers fetch all files of one release together.
 	     Change it (here and on the stylesheet link) whenever a file changes. -->
-	<script src="js/config.js?v=2026120322"></script>
-	<script src="js/utils.js?v=2026120322"></script>
-	<script src="js/import_whatsapp.js?v=2026120322"></script>
-	<script src="js/map.js?v=2026120322"></script>
-	<script src="js/report.js?v=2026120322"></script>
-	<script src="js/share.js?v=2026120322"></script>
-	<script src="js/private.js?v=2026120322"></script>
-	<script src="js/pwa.js?v=2026120322"></script>
-	<script src="js/app.js?v=2026120322"></script>
+	<script src="js/config.js?v=2026120326"></script>
+	<script src="js/utils.js?v=2026120326"></script>
+	<script src="js/import_whatsapp.js?v=2026120326"></script>
+	<script src="js/map.js?v=2026120326"></script>
+	<script src="js/report.js?v=2026120326"></script>
+	<script src="js/share.js?v=2026120326"></script>
+	<script src="js/private.js?v=2026120326"></script>
+	<script src="js/pwa.js?v=2026120326"></script>
+	<script src="js/app.js?v=2026120326"></script>
 </body>
 </html>

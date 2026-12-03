@@ -327,7 +327,8 @@
 	 * Photos (extracted from the chat zip, downscaled)
 	 * ---------------------------------------------------------------- */
 	// limit: how many photos; maxPx: longest side; spread: pick them evenly across the chat
-	async function loadPhotos(points, imgZip, { limit = MAX_PHOTOS, maxPx = PHOTO_MAX_PX, spread = false } = {}) {
+	// onProgress(done, total) is called before the first photo and after each one
+	async function loadPhotos(points, imgZip, { limit = MAX_PHOTOS, maxPx = PHOTO_MAX_PX, spread = false, onProgress = null } = {}) {
 		const photos = [];
 		if (!imgZip || limit <= 0) return photos;
 		let wanted = [];
@@ -339,6 +340,8 @@
 		if (wanted.length > limit) {
 			wanted = spread ? Array.from({ length: limit }, (_, i) => wanted[Math.floor((i * wanted.length) / limit)]) : wanted.slice(0, limit);
 		}
+		let done = 0;
+		if (onProgress) onProgress(0, wanted.length);
 		for (const { filename, feature } of wanted) {
 			try {
 				if (!featureImages[filename]) featureImages[filename] = await getImageURLFromZip(imgZip, filename);
@@ -353,6 +356,7 @@
 			} catch (err) {
 				console.warn(`Report: could not load photo ${filename}`, err);
 			}
+			if (onProgress) onProgress(++done, wanted.length);
 		}
 		return photos;
 	}
@@ -553,7 +557,24 @@
 		waBtn.disabled = true;
 		pdfStatus.textContent = "";
 		paper.innerHTML = "";
-		paper.appendChild(el("p", "report-loading", "Building your report…"));
+		// "Building your report… 40%" with a bar: the map is one step, each photo another
+		const loadingText = el("p", "report-loading", "Building your report…");
+		const progress = el("div", "share-progress");
+		const progressBar = el("div", "share-progress__bar");
+		progress.setAttribute("role", "progressbar");
+		progress.setAttribute("aria-label", "Building your report");
+		progress.appendChild(progressBar);
+		paper.append(loadingText, progress);
+		let mapDone = 0;
+		let photosDone = 0;
+		let photosTotal = 0;
+		const showProgress = () => {
+			const percent = Math.round(((mapDone + photosDone) / (1 + photosTotal)) * 100);
+			progressBar.style.width = `${percent}%`;
+			progress.setAttribute("aria-valuenow", String(percent));
+			loadingText.textContent = `Building your report… ${percent}%`;
+		};
+		showProgress();
 
 		const points = pointsOf(dataset);
 		reportName = nameOf(dataset, points);
@@ -561,8 +582,20 @@
 
 		try {
 			const [mapImage, photos] = await Promise.all([
-				renderStaticMap(points, stats.bbox).catch((err) => (console.error("Report map failed:", err), null)),
-				loadPhotos(points, dataset.imgZip),
+				renderStaticMap(points, stats.bbox)
+					.catch((err) => (console.error("Report map failed:", err), null))
+					.then((image) => {
+						mapDone = 1;
+						showProgress();
+						return image;
+					}),
+				loadPhotos(points, dataset.imgZip, {
+					onProgress: (done, total) => {
+						photosDone = done;
+						photosTotal = total;
+						showProgress();
+					},
+				}),
 			]);
 			if (token !== buildToken) return false;
 			renderReport(reportName, stats, mapImage, photos);

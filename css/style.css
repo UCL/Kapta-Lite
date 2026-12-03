@@ -3012,3 +3012,43 @@ body {
 #leaflet-map {
     height: 100% !important;
 }
+
+/* Green bar that fills up: while the map is encrypted and uploaded ("Share
+   map" view), while the report is built and while the slides are prepared */
+.share-progress {
+    width: 100%;
+    max-width: 440px;
+    height: 0.6rem;
+    margin: 0.2rem 0 0.6rem;
+    border-radius: 0.3rem;
+    background-color: #454444;
+    overflow: hidden;
+}
+
+.share-progress__bar {
+    width: 0;
+    height: 100%;
+    border-radius: 0.3rem;
+    background-color: var(--wa-green);
+    transition: width 0.25s ease;
+}
+
+/* a little room between the progress text and the message below it */
+#share-view-status:not(:empty) {
+    margin: 0 0 0.7rem;
+}
+
+/* In the report "paper" (white): centred under "Building your report…", lighter track */
+.report-paper .report-loading {
+    margin: 3rem 0 0.8rem;
+}
+
+.report-paper .share-progress {
+    margin: 0 auto 3rem;
+    background-color: var(--r-line);
+}
+
+/* "Preparing the slides… 40%" under its bar */
+#report-social-status:not(:empty) {
+    margin: 0 0 0.7rem;
+}
