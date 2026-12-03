@@ -231,7 +231,7 @@
 	/* ------------------------------------------------------------------
 	 * "Share map" view (the "Map" button). One button, two steps:
 	 * "Generate shareable link" encrypts and uploads the map and its photos
-	 * (js/private.js); it then reads "Send your map with WhatsApp" and opens
+	 * (js/private.js); it then reads "Share your map" and opens
 	 * WhatsApp with a message that holds the link. Below: the downloads.
 	 * ---------------------------------------------------------------- */
 	let linkShare = null; // { dataset, anonymised, url }: the map that was uploaded and its private link
@@ -259,7 +259,7 @@
 	// (first step: dark grey with a green border; second step: green)
 	const refreshSendButton = () => {
 		const ready = linkIsCurrent();
-		shareSendBtn.textContent = ready ? "Send your map with WhatsApp" : "Generate shareable link";
+		shareSendBtn.textContent = ready ? "Share your map" : "Generate shareable link";
 		shareSendBtn.classList.toggle("share-send--generate", !ready);
 	};
 
@@ -285,7 +285,7 @@
 
 	// The button of the view. First step, "Generate shareable link": encrypts and
 	// uploads the map (once per map and per state of the "Anonymise" switch).
-	// Second step, "Send your map with WhatsApp": opens WhatsApp with the link.
+	// Second step, "Share your map": opens WhatsApp with the link.
 	async function sendMap() {
 		if (!currentDataset || uploading) return;
 		if (linkIsCurrent()) return openWhatsApp();
