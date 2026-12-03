@@ -15,7 +15,6 @@
 	const createBtn = $("create");
 	const reportBtn = $("open-report");
 	const dataBtn = $("open-data");
-	const shareRow = $("share-row");
 	const actionButtonsEl = createBtn.parentElement;
 	const sharingModal = $("sharing-modal");
 	const modalClose = $("create-modal-close");
@@ -196,67 +195,156 @@
 
 	/* ------------------------------------------------------------------
 	 * Bottom bar. Before a chat is imported: "Create WhatsApp Map".
-	 * Afterwards: back arrow | "Report" | "Data". "Report" opens the report
-	 * view; "Data" swaps the bar for a row with back and the download formats.
+	 * Afterwards: back arrow | "Report" | "Map". "Report" opens the report
+	 * view; "Map" opens the "Share map" view.
 	 * ---------------------------------------------------------------- */
-	let shareKind = null; // "data" while the share row is shown
-
 	const handleDownloadMap = async (format) => {
 		if (!currentDataset) return;
 		// "zip" = the GeoJSON plus the photos from the chat (currentData.imgZip, map.js)
 		const file = format === "zip" ? await mapDataZip(currentDataset, currentData.imgZip) : mapDataFile(currentDataset, format);
+		saveFile(file);
+	};
+	function saveFile(file) {
 		const url = URL.createObjectURL(file);
 		const link = document.createElement("a");
 		link.href = url;
 		link.download = file.name;
 		link.click();
 		setTimeout(() => URL.revokeObjectURL(url), 2000);
-	};
+	}
 
-	// Data row: GeoJSON / CSV / ZIP download the file straight away
-	$("format-chooser").addEventListener("click", (e) => {
+	/* ------------------------------------------------------------------
+	 * "Share map" view (the "Map" button). The map and its photos are
+	 * encrypted and uploaded (js/private.js), once per map; the message with
+	 * the private link is then sent with "Send Map with WhatsApp". The text
+	 * of the message can be edited, the link cannot. Below: the downloads.
+	 * ---------------------------------------------------------------- */
+	let linkShare = null; // { dataset, url }: the map that was uploaded and its private link
+	let uploading = false;
+	let messageDataset = null; // the map the message text was written for
+	const shareView = $("share-view");
+	const shareText = $("share-message-text");
+	const shareLink = $("share-message-link");
+	const shareViewStatus = $("share-view-status");
+	const shareViewLoading = $("share-view-loading");
+	const shareSendBtn = $("share-send");
+	const shareDownloadStatus = $("share-download-status");
+
+	const setShareStatus = (text, busy) => {
+		shareViewStatus.textContent = text || "";
+		shareViewLoading.style.display = busy ? "" : "none";
+	};
+	// the text box is as tall as its text
+	const fitShareText = () => {
+		shareText.style.height = "auto";
+		shareText.style.height = `${shareText.scrollHeight}px`;
+	};
+	shareText.addEventListener("input", fitShareText);
+	$("share-edit").addEventListener("click", () => {
+		shareText.focus();
+		shareText.setSelectionRange(shareText.value.length, shareText.value.length);
+	});
+	// Copy button: the message as it will be sent (the link too, once it is ready)
+	const shareCopyBtn = $("share-copy");
+	let copyDoneTimer = null;
+	shareCopyBtn.addEventListener("click", async () => {
+		const ready = linkShare && linkShare.dataset === currentDataset;
+		const text = `${shareText.value.trim()}${ready ? "\n" + linkShare.url : ""}`.trim();
+		try {
+			await navigator.clipboard.writeText(text);
+		} catch (err) {
+			// older browsers, or no clipboard permission
+			const box = document.createElement("textarea");
+			box.value = text;
+			box.style.cssText = "position: fixed; opacity: 0;";
+			document.body.appendChild(box);
+			box.select();
+			document.execCommand("copy");
+			box.remove();
+		}
+		shareCopyBtn.classList.add("is-done");
+		shareCopyBtn.title = "Copied";
+		clearTimeout(copyDoneTimer);
+		copyDoneTimer = setTimeout(() => {
+			shareCopyBtn.classList.remove("is-done");
+			shareCopyBtn.title = "Copy the message";
+		}, 1500);
+	});
+	function showShareLink() {
+		shareLink.href = linkShare.url;
+		shareLink.textContent = linkShare.url;
+		shareLink.style.display = "";
+		shareSendBtn.disabled = false;
+		setShareStatus("");
+	}
+
+	async function openShareView() {
+		if (!currentDataset) return;
+		shareDownloadStatus.textContent = "";
+		shareView.style.display = "flex";
+		shareView.scrollTop = 0;
+		const name = WAReport.nameOf(currentData, WAReport.pointsOf(currentData));
+		if (messageDataset !== currentDataset) {
+			messageDataset = currentDataset; // another map: start from the standard text again
+			shareText.value = PrivateShare.messageFor(name);
+		}
+		fitShareText();
+		if (linkShare && linkShare.dataset === currentDataset) return showShareLink();
+		if (uploading) return; // the view was closed and opened again during the upload
+		shareLink.style.display = "none";
+		shareSendBtn.disabled = true;
+		if (!navigator.onLine) return setShareStatus("You are offline. Connect to the internet to share the map as a link.");
+		uploading = true;
+		try {
+			const dataset = currentDataset;
+			const { url } = await PrivateShare.upload(dataset, currentData.imgZip, name, (done, total) =>
+				setShareStatus(`Encrypting and uploading your map… ${Math.round((done / total) * 100)}%`, true)
+			);
+			linkShare = { dataset, url };
+			if (dataset === currentDataset) showShareLink();
+		} catch (err) {
+			console.error("Error sharing the map:", err);
+			setShareStatus("The map could not be uploaded. Check your connection, close this screen and try again.");
+		} finally {
+			uploading = false;
+		}
+	}
+	const closeShareView = () => (shareView.style.display = "none");
+	$("share-view-close").addEventListener("click", closeShareView);
+	document.addEventListener("keydown", (e) => {
+		if (e.key === "Escape" && shareView.style.display !== "none") closeShareView();
+	});
+	shareSendBtn.addEventListener("click", () => {
+		if (!linkShare) return;
+		const text = `${shareText.value.trim()}\n${linkShare.url}`.trim();
+		window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener");
+	});
+	$("share-downloads").addEventListener("click", async (e) => {
 		const format = e.target.closest("[data-format]")?.dataset.format;
 		if (!format || !currentDataset) return;
-		handleDownloadMap(format).catch((err) => console.error("Error downloading data:", err));
+		try {
+			await handleDownloadMap(format);
+			shareDownloadStatus.textContent = format === "zip" ? "ZIP file downloaded. Attach it to a WhatsApp chat or group." : `${format === "csv" ? "CSV" : "GeoJSON"} file downloaded.`;
+		} catch (err) {
+			console.error("Error downloading data:", err);
+		}
 	});
-
-	// short note above the row, e.g. "CSV file downloaded. Attach it in WhatsApp."
-	const rowStatus = $("share-row-status");
-	let rowStatusTimer = null;
-	function showRowStatus(text) {
-		clearTimeout(rowStatusTimer);
-		rowStatus.textContent = text || "";
-		rowStatus.style.display = text ? "block" : "none";
-		if (text) rowStatusTimer = setTimeout(() => showRowStatus(""), 8000);
-	}
 
 	const refreshCreateButton = () => {
 		const hasMap = Boolean(currentDataset);
-		const sharing = hasMap && Boolean(shareKind);
 		// with a map, "Create" becomes a round back arrow that reopens the Create modal
 		createBtn.title = hasMap ? "Back: import another chat" : "";
 		if (hasMap) createBtn.setAttribute("aria-label", "Back: import another chat");
 		else createBtn.removeAttribute("aria-label");
-		createBtn.style.display = sharing ? "none" : "";
-		reportBtn.style.display = hasMap && !sharing ? "flex" : "none";
-		dataBtn.style.display = hasMap && !sharing ? "flex" : "none";
-		shareRow.style.display = sharing ? "flex" : "none";
+		reportBtn.style.display = hasMap ? "flex" : "none";
+		dataBtn.style.display = hasMap ? "flex" : "none";
 		actionButtonsEl.classList.toggle("has-map", hasMap);
-	};
-	const showShareRow = (kind) => {
-		shareKind = kind;
-		showRowStatus("");
-		refreshCreateButton();
 	};
 	createBtn.addEventListener("click", openCreateModal);
 	reportBtn.addEventListener("click", () => {
 		if (currentDataset) openReport(currentData); // currentData (map.js) also holds the photo zip
 	});
-	dataBtn.addEventListener("click", () => showShareRow("data"));
-	shareRow.addEventListener("click", (e) => {
-		const action = e.target.closest("[data-share]")?.dataset.share;
-		if (action === "back") showShareRow(null);
-	});
+	dataBtn.addEventListener("click", openShareView);
 
 	/* ------------------------------------------------------------------
 	 * File picking (FilePicker in MainMenu.jsx) + conversion
@@ -292,7 +380,6 @@
 				return;
 			}
 			currentDataset = result.data;
-			shareKind = null;
 			mapTitleEl.textContent = "";
 			renderData({ data: result.data, imgZip: result.imgZip }, true);
 			refreshCreateButton();
@@ -302,6 +389,80 @@
 			// React hid the message ~300 ms after the map layer rendered
 			setTimeout(() => showLoadingMessage(false), 300);
 		}
+	}
+
+	/* ------------------------------------------------------------------
+	 * Opened from a private map link (?map=<id>#k=<key>): show the map; photos
+	 * load when needed. The key was taken out of the address bar by the inline
+	 * script in index.html. A link that lost its key asks for it.
+	 * ---------------------------------------------------------------- */
+	const sharedMapId = PrivateShare.mapIdFromUrl();
+	const keyModal = $("key-modal");
+	const keyInput = $("key-input");
+	const keyStatus = $("key-status");
+	const keyOpenBtn = $("key-open");
+	const KEY_STORE = "wamaps-map-key-"; // sessionStorage: reloading the tab does not ask again
+
+	async function openSharedMap(text) {
+		keyOpenBtn.disabled = true;
+		keyStatus.textContent = "Opening the map…";
+		showLoadingMessage(true);
+		try {
+			const result = await PrivateShare.open(sharedMapId, text);
+			try {
+				sessionStorage.setItem(KEY_STORE + sharedMapId, result.key);
+			} catch (err) {}
+			keyModal.style.display = "none";
+			keyInput.value = "";
+			currentDataset = result.data;
+			mapTitleEl.textContent = "";
+			renderData({ data: result.data, imgZip: result.imgZip }, true);
+			refreshCreateButton();
+		} catch (err) {
+			if (!err.code) console.error("Error opening the shared map:", err);
+			const messages = {
+				nokey: "There is no key in that text. Copy the full link or the whole WhatsApp message and paste it here.",
+				wrongkey: "That key does not open this map. Paste the full link you received.",
+				missing: "This map is no longer available. Ask the sender to share it again.",
+				network: "The map could not be loaded. Check your connection and try again.",
+			};
+			keyStatus.textContent = messages[err.code] || messages.network;
+			keyModal.style.display = "flex";
+		} finally {
+			showLoadingMessage(false);
+			keyOpenBtn.disabled = false;
+		}
+	}
+	$("key-form").addEventListener("submit", (e) => {
+		e.preventDefault();
+		openSharedMap(keyInput.value);
+	});
+	// pasting a text that holds a key opens the map straight away
+	keyInput.addEventListener("paste", () => setTimeout(() => PrivateShare.keysIn(keyInput.value).length && openSharedMap(keyInput.value), 0));
+	const keyPasteBtn = $("key-paste");
+	if (navigator.clipboard && navigator.clipboard.readText) {
+		keyPasteBtn.style.display = "";
+		keyPasteBtn.addEventListener("click", async () => {
+			try {
+				keyInput.value = await navigator.clipboard.readText();
+				openSharedMap(keyInput.value);
+			} catch (err) {
+				keyStatus.textContent = "Paste was not allowed. Press and hold in the box, then tap Paste.";
+				keyInput.focus();
+			}
+		});
+	}
+	$("key-cancel").addEventListener("click", () => {
+		keyModal.style.display = "none";
+		history.replaceState({}, document.title, location.pathname);
+	});
+	if (sharedMapId) {
+		let key = window.WAMAPS_LINK_KEY || null;
+		try {
+			key = key || sessionStorage.getItem(KEY_STORE + sharedMapId);
+		} catch (err) {}
+		if (key) openSharedMap(key);
+		else keyModal.style.display = "flex";
 	}
 
 	// "Open demo chat": fetch the demo zip and run it through the normal import

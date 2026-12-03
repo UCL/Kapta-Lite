@@ -10,7 +10,7 @@
 //
 // Bump VERSION to throw away the old caches.
 
-const VERSION = "v2";
+const VERSION = "v4";
 const APP_CACHE = `wamaps-app-${VERSION}`;
 const CDN_CACHE = `wamaps-cdn-${VERSION}`;
 const TILE_CACHE = `wamaps-tiles-${VERSION}`;
@@ -21,12 +21,14 @@ const APP_FILES = [
 	"./index.html",
 	"./manifest.webmanifest",
 	"./css/style.css",
+	"./js/boot.js",
 	"./js/config.js",
 	"./js/utils.js",
 	"./js/import_whatsapp.js",
 	"./js/map.js",
 	"./js/report.js",
 	"./js/share.js",
+	"./js/private.js",
 	"./js/pwa.js",
 	"./js/app.js",
 	"./images/favicon.png",
@@ -149,7 +151,10 @@ async function networkFirst(request, url) {
 async function cacheFirst(request, cacheName, maxEntries) {
 	const cache = await caches.open(cacheName);
 	const cached = await cache.match(request.url);
-	if (cached) return cached;
+	// The libraries are requested with an "integrity" fingerprint, which the
+	// browser can only check on a readable (CORS) copy: an "opaque" one kept
+	// from before would be refused, so it is fetched again.
+	if (cached && !(request.mode === "cors" && cached.type === "opaque")) return cached;
 	const response = await fetch(request);
 	// "opaque" = loaded without CORS (plain <script> / <img>); still worth keeping
 	if (response.ok || response.type === "opaque") {

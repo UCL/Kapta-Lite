@@ -1896,8 +1896,9 @@ body {
     color: #b9b9b9;
 }
 
-/* ===== Report (in-page view + PDF layout) ===== */
-#report-view {
+/* ===== Report (in-page view + PDF layout) and the "Share map" view ===== */
+#report-view,
+#share-view {
     position: fixed;
     inset: 0;
     z-index: 10002;
@@ -2719,4 +2720,295 @@ body {
         max-height: 96vh;
         max-height: 96dvh;
     }
+}
+
+
+/* ===== Private map links (js/private.js) ===== */
+.share-row .share-btn:disabled {
+    opacity: 0.55;
+    cursor: default;
+    transform: none;
+}
+
+/* Receiver: "paste the message that came with the link" */
+.key-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 10002;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    box-sizing: border-box;
+    background-color: rgba(0, 0, 0, 0.55);
+    font-family: Ubuntu, Helvetica, Arial, sans-serif;
+}
+
+.key-modal__box {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+    width: 100%;
+    max-width: 380px;
+    box-sizing: border-box;
+    padding: 1.2rem;
+    border-radius: 14px;
+    background-color: var(--wa-green);
+    color: #2d2c2c;
+    text-align: center;
+    font-size: 0.92rem;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+
+.key-modal__box p {
+    margin: 0;
+}
+
+.key-modal__title {
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+
+.key-modal__box textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 8px 10px;
+    border: 1px solid rgba(0, 0, 0, 0.25);
+    border-radius: 8px;
+    background-color: #ffffff;
+    color: #2d2c2c;
+    font-family: inherit;
+    font-size: 16px; /* below 16px iOS zooms the page on focus */
+    resize: vertical;
+}
+
+.key-modal__status {
+    min-height: 1.2em;
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+.key-modal__actions {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+}
+
+.key-modal__actions .btn {
+    height: 42px;
+    width: 130px;
+    flex: none;
+}
+
+.key-modal__cancel {
+    align-self: center;
+    border: none;
+    background: none;
+    color: #2d2c2c;
+    font-family: inherit;
+    font-size: 0.85rem;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+/* "Share map" view: the WhatsApp message, as it will look in the chat.
+   The text is a textarea (editable); the link below it is not. */
+.share-message {
+    width: 100%;
+    max-width: 440px;
+    box-sizing: border-box;
+    margin: 0 0 0.4rem;
+    padding: 0.7rem 0.9rem;
+    border-radius: 0.9rem 0.9rem 0.2rem 0.9rem;
+    background-color: #d9fdd3;
+    color: #111b21;
+    font-size: 16px; /* below 16px iOS zooms the page when the text is edited */
+    line-height: 1.4;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+.share-message textarea {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    border: none;
+    border-bottom: 1px dashed transparent;
+    outline: none;
+    resize: none;
+    overflow: hidden;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+}
+
+.share-message textarea:hover,
+.share-message textarea:focus {
+    border-bottom-color: rgba(17, 27, 33, 0.45);
+}
+
+.share-message a {
+    display: block;
+    color: #027eb5;
+    overflow-wrap: anywhere;
+}
+
+.share-edit {
+    margin: 0 0 1rem;
+    padding: 0.2rem 0;
+    border: none;
+    background: none;
+    color: #f0f0f0;
+    font-family: inherit;
+    font-size: 0.85rem;
+    cursor: pointer;
+}
+
+/* only the words are underlined, not the pen */
+.share-edit span {
+    text-decoration: underline;
+}
+
+.share-send {
+    height: 3rem;
+    padding: 0 1.4rem;
+    font-size: 1rem;
+}
+
+.share-notes p {
+    margin: 0 0 0.8rem;
+    font-size: 0.95rem;
+    line-height: 1.45;
+}
+
+#share-view .report-section:last-child {
+    padding-bottom: 2rem;
+}
+
+/* Copy button at the top right of the message */
+.share-message {
+    position: relative;
+}
+
+.share-message textarea {
+    padding-right: 2.2rem;
+}
+
+.share-copy {
+    position: absolute;
+    top: 0.4rem;
+    right: 0.4rem;
+    width: 2rem;
+    height: 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: none;
+    border-radius: 0.5rem;
+    background-color: transparent;
+    color: #3b4a54;
+    cursor: pointer;
+}
+
+.share-copy:hover,
+.share-copy:focus-visible {
+    background-color: rgba(17, 27, 33, 0.1);
+}
+
+.share-copy__done,
+.share-copy.is-done .share-copy__copy {
+    display: none;
+}
+
+.share-copy.is-done .share-copy__done {
+    display: block;
+    color: #0f8a3b;
+}
+
+/* "X" instead of the word "Close" in the report and "Share map" views */
+.report-toolbar__btn--close {
+    width: 2.4rem;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Create modal: white cross on dark grey */
+#sharing-modal #create-modal-close,
+#sharing-modal #create-modal-close:hover,
+#sharing-modal #create-modal-close:active,
+#sharing-modal #create-modal-close:focus {
+    background-color: #3a3a3a !important;
+    border-color: #3a3a3a !important;
+    color: #ffffff !important;
+}
+
+#sharing-modal #create-modal-close:hover {
+    background-color: #555555 !important;
+    border-color: #555555 !important;
+}
+
+#sharing-modal #create-modal-close .btn-icon {
+    color: #ffffff !important;
+    fill: #ffffff !important;
+}
+
+/* Disclaimer at the bottom of the report and "Share map" views: closed until
+   "Disclaimer" is tapped (a <details> element, no script needed) */
+.view-disclaimer {
+    width: 100%;
+    max-width: 794px;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 1.5rem 1rem 2.5rem;
+    color: #b9b9b9;
+    font-family: Ubuntu, Helvetica, Arial, sans-serif;
+    font-size: 0.8rem;
+    line-height: 1.45;
+}
+
+.view-disclaimer summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    list-style: none;
+    user-select: none;
+}
+
+.view-disclaimer summary::-webkit-details-marker {
+    display: none;
+}
+
+.view-disclaimer summary svg {
+    transition: transform 0.15s ease;
+}
+
+.view-disclaimer[open] summary svg {
+    transform: rotate(180deg);
+}
+
+.view-disclaimer p {
+    margin: 0.6rem 0 0;
+}
+
+/* The map fills the visible screen whatever the page's own height is: on a
+   phone the visible area grows when the address bar hides (it does after the
+   report or "Share map" view is scrolled), while the page's height does not. */
+#map {
+    position: fixed !important;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: auto;
+    height: auto !important;
+}
+
+#leaflet-map {
+    height: 100% !important;
 }

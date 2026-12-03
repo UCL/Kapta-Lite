@@ -15,16 +15,11 @@ function isMobileOrTablet() {
 	);
 }
 
-// Dynamically set #map height for mobile browsers to ensure controls are visible
-function setMapHeight() {
-	const mapEl = document.getElementById("map");
-	if (mapEl) {
-		mapEl.style.height = window.innerHeight + "px";
-	}
-}
-window.addEventListener("resize", setMapHeight);
-window.addEventListener("orientationchange", setMapHeight);
-setMapHeight();
+// The map's size comes from the stylesheet: #map is pinned to the four edges of
+// the screen, so it follows a phone's address bar showing and hiding (a height
+// set here in pixels went stale, and the page's own height does not follow the
+// address bar: the map was cut above the bottom buttons after scrolling the
+// report). Further down, Leaflet is told whenever the map's box changes size.
 
 /************************************************************************************************
  *   Icons (FontAwesome SVGs that the React build rendered inline)
@@ -135,6 +130,11 @@ const map = L.map("leaflet-map", {
 	maxBounds: L.latLngBounds(southWest, northEast),
 	preferCanvas: true,
 });
+
+// Redraw when the map's box changes size (address bar, rotation, window resize)
+if ("ResizeObserver" in window) {
+	new ResizeObserver(() => map.invalidateSize({ pan: false })).observe(document.getElementById("leaflet-map"));
+}
 
 L.control.scale({ position: "bottomleft", metric: true, imperial: false }).addTo(map);
 L.control.attribution({ position: "bottomright", prefix: "Leaflet" }).addTo(map);
