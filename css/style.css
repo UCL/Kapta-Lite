@@ -2933,7 +2933,7 @@ body {
 
 /* the progress bar and its text ("Your link is ready.") sit above the button */
 #share-view .share-panel__busy {
-    margin-bottom: 0.7rem;
+    margin-top: 0.6rem;
 }
 
 #share-view-status:empty {
@@ -3038,8 +3038,8 @@ body {
     font-size: 0.8rem;
 }
 
-/* "Generate shareable link" (first step): dark grey with a green border.
-   "Share your map with WhatsApp" (second step) keeps the green button. */
+/* "Generate shareable link": dark grey with a green border.
+   "Share your map", next to it, is the green button. */
 .share-send.share-send--generate {
     border: 2px solid var(--wa-green);
     background-color: #454444;
@@ -3072,4 +3072,53 @@ body {
 #share-view .view-disclaimer {
     margin-top: auto;
     padding-top: 2rem;
+}
+
+/* "Share map": the two steps, each a number and its button. The step to do
+   next has a green number; a finished step 1 shows a tick. */
+.share-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.share-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.7rem;
+}
+
+.share-step__num {
+    flex: none;
+    width: 1.8rem;
+    height: 1.8rem;
+    margin-top: 0.6rem; /* centred on the 3rem button */
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid #6b6a6a;
+    border-radius: 50%;
+    color: #b9b9b9;
+    font-size: 0.95rem;
+    font-weight: 700;
+}
+
+.share-step.is-active .share-step__num {
+    border-color: var(--wa-green);
+    color: var(--wa-green);
+}
+
+.share-step.is-done .share-step__num {
+    border-color: var(--wa-green);
+    background-color: var(--wa-green);
+    color: #2d2c2c;
+}
+
+.share-step__body {
+    flex: 1;
+    min-width: 0;
 }

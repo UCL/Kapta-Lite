@@ -71,10 +71,10 @@
 	<!-- Privacy-friendly analytics by Plausible -->
 	<!-- js/boot.js runs first: it takes the key of a private map link out of the
 	     address bar and tells the analytics below to send only the page's path. -->
-	<script src="js/boot.js?v=2026120341"></script>
+	<script src="js/boot.js?v=2026120343"></script>
 	<script async src="https://plausible.io/js/pa-QduxjHDqhSJD-xbl4uDZG.js"></script>
 
-	<link rel="stylesheet" href="css/style.css?v=2026120341" />
+	<link rel="stylesheet" href="css/style.css?v=2026120343" />
 	<style>
 		html, body {
 			background-color: #2D2C2C !important;
@@ -253,14 +253,26 @@
 			</label>
 
 			<section class="report-section">
-				<div class="share-panel__busy">
-					<!-- Fills up while the map is encrypted and uploaded -->
-					<div id="share-progress" class="share-progress" role="progressbar" aria-label="Encrypting your map" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" style="display: none;"><div id="share-progress-bar" class="share-progress__bar"></div></div>
-					<p id="share-view-status" class="share-panel__status" role="status"></p>
-				</div>
-				<div class="report-section__buttons">
-					<button id="share-send" type="button" class="report-toolbar__btn report-toolbar__btn--primary share-send share-send--generate">Generate shareable link</button>
-				</div>
+				<!-- Two steps: 1 makes the encrypted link, 2 (enabled once the link exists) sends it -->
+				<ol class="share-steps">
+					<li id="share-step-1" class="share-step is-active">
+						<span class="share-step__num" aria-hidden="true">1</span>
+						<div class="share-step__body">
+							<button id="share-generate" type="button" class="report-toolbar__btn report-toolbar__btn--primary share-send share-send--generate">Generate shareable link</button>
+							<div class="share-panel__busy">
+								<!-- Fills up while the map is encrypted and uploaded -->
+								<div id="share-progress" class="share-progress" role="progressbar" aria-label="Encrypting your map" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" style="display: none;"><div id="share-progress-bar" class="share-progress__bar"></div></div>
+								<p id="share-view-status" class="share-panel__status" role="status"></p>
+							</div>
+						</div>
+					</li>
+					<li id="share-step-2" class="share-step">
+						<span class="share-step__num" aria-hidden="true">2</span>
+						<div class="share-step__body">
+							<button id="share-send" type="button" class="report-toolbar__btn report-toolbar__btn--primary share-send" disabled>Share your map</button>
+						</div>
+					</li>
+				</ol>
 			</section>
 
 			<section class="report-section share-notes">
@@ -365,14 +377,14 @@
 
 	<!-- The ?v= number makes browsers fetch all files of one release together.
 	     Change it (here and on the stylesheet link) whenever a file changes. -->
-	<script src="js/config.js?v=2026120341"></script>
-	<script src="js/utils.js?v=2026120341"></script>
-	<script src="js/import_whatsapp.js?v=2026120341"></script>
-	<script src="js/map.js?v=2026120341"></script>
-	<script src="js/report.js?v=2026120341"></script>
-	<script src="js/share.js?v=2026120341"></script>
-	<script src="js/private.js?v=2026120341"></script>
-	<script src="js/pwa.js?v=2026120341"></script>
-	<script src="js/app.js?v=2026120341"></script>
+	<script src="js/config.js?v=2026120343"></script>
+	<script src="js/utils.js?v=2026120343"></script>
+	<script src="js/import_whatsapp.js?v=2026120343"></script>
+	<script src="js/map.js?v=2026120343"></script>
+	<script src="js/report.js?v=2026120343"></script>
+	<script src="js/share.js?v=2026120343"></script>
+	<script src="js/private.js?v=2026120343"></script>
+	<script src="js/pwa.js?v=2026120343"></script>
+	<script src="js/app.js?v=2026120343"></script>
 </body>
 </html>
