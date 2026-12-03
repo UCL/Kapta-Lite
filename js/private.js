@@ -174,7 +174,8 @@ const PrivateShare = (() => {
 	}
 
 	// The text of the WhatsApp message (the user can edit it); the link follows it after an empty line
-	const messageFor = (name) => `🗺️ ${name}\nOpen this WhatsApp Map. 👇`;
+	// (a map without a group name is called "WhatsApp Map": the name is then left out)
+	const messageFor = (name) => `🗺️ Open this ${name && name !== "WhatsApp Map" ? name + " " : ""}WhatsApp Map 👇`;
 
 	/* ------------------------------------------------------------------
 	 * Receiver

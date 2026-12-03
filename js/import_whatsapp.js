@@ -436,7 +436,7 @@ const processText = async (text, zipInput = null) => {
 	const shuffledCapitals = [...worldCapitals].sort(() => Math.random() - 0.5);
 
 	const senderToCapital = {};
-	lastObserverNames = {}; // city name -> name in the chat, for the "Anonymise names" switch (app.js)
+	lastObserverNames = {}; // city name -> name in the chat, for the "Anonymise group members' names" switch (app.js)
 	const mappingLog = Object.keys(senders).map((sender, i) => {
 		const capital = shuffledCapitals[i % shuffledCapitals.length];
 		const trimmedSender =

@@ -30,7 +30,7 @@
 	let currentDataset = null; // GeoJSON FeatureCollection (== currentDataset in React)
 	// Names of the contributors. A chat imported in this session shows the names
 	// in the chat on the map; what is shared (report, private link, downloads)
-	// uses city names instead while the "Anonymise names" switch is on.
+	// uses city names instead while the "Anonymise group members' names" switch is on.
 	// observerNames is { city name: name in the chat }, or null when the map was
 	// not made from a chat here (then there is nothing to switch).
 	let observerNames = null;
@@ -215,7 +215,7 @@
 	const handleDownloadMap = async (format) => {
 		if (!currentDataset) return;
 		// "zip" = the GeoJSON plus the photos from the chat (currentData.imgZip, map.js)
-		const shared = shareData(); // with city names while "Anonymise names" is on
+		const shared = shareData(); // with city names while "Anonymise group members' names" is on
 		const file = format === "zip" ? await mapDataZip(shared.data, shared.imgZip) : mapDataFile(shared.data, format);
 		saveFile(file);
 	};
@@ -229,10 +229,10 @@
 	}
 
 	/* ------------------------------------------------------------------
-	 * "Share map" view (the "Map" button). The map and its photos are
-	 * encrypted and uploaded (js/private.js), once per map; the message with
-	 * the private link is then sent with "Send your map with WhatsApp". The text
-	 * of the message can be edited, the link cannot. Below: the downloads.
+	 * "Share map" view (the "Map" button). "Send your map with WhatsApp"
+	 * encrypts and uploads the map and its photos (js/private.js), then opens
+	 * WhatsApp with the message and the private link. The text of the message
+	 * can be edited, the link cannot. Below: the downloads.
 	 * ---------------------------------------------------------------- */
 	let linkShare = null; // { dataset, anonymised, url }: the map that was uploaded and its private link
 	let uploading = false;
@@ -299,11 +299,12 @@
 		shareLink.href = linkShare.url;
 		shareLink.textContent = linkShare.url;
 		shareLink.style.display = "";
-		shareSendBtn.disabled = false;
 		setShareStatus("");
 	}
 
-	async function openShareView() {
+	// Opens the view. Nothing is encrypted or uploaded yet: that starts with
+	// "Send your map with WhatsApp" (sendMap).
+	function openShareView() {
 		if (!currentDataset) return;
 		shareDownloadStatus.textContent = "";
 		shareView.style.display = "flex";
@@ -314,28 +315,50 @@
 			shareText.value = PrivateShare.messageFor(name);
 		}
 		fitShareText();
-		if (linkIsCurrent()) return showShareLink();
 		if (uploading) return; // the view was closed and opened again during the upload
+		shareSendBtn.disabled = false;
+		if (linkIsCurrent()) return showShareLink(); // already encrypted: the link is shown again
 		shareLink.style.display = "none";
-		shareSendBtn.disabled = true;
+		setShareStatus("");
+	}
+
+	const openWhatsApp = () => {
+		const text = `${shareText.value.trim()}\n\n${linkShare.url}`.trim();
+		window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener");
+	};
+
+	// "Send your map with WhatsApp": encrypts and uploads the map (once per map
+	// and per state of the "Anonymise" switch), then opens WhatsApp with the
+	// message and the private link.
+	async function sendMap() {
+		if (!currentDataset || uploading) return;
+		if (linkIsCurrent()) return openWhatsApp();
 		if (!navigator.onLine) return setShareStatus("You are offline. Connect to the internet to share the map as a link.");
 		uploading = true;
+		shareSendBtn.disabled = true;
 		refreshNamesSwitches();
 		try {
 			const dataset = currentDataset;
 			const anonymised = namesAnonymised;
+			const name = WAReport.nameOf(currentData, WAReport.pointsOf(currentData));
 			const shared = shareData(); // what is encrypted has the names the switch says
 			const { url } = await PrivateShare.upload(shared.data, shared.imgZip, name, (done, total) => {
 				const percent = Math.round((done / total) * 100);
 				setShareStatus(`Encrypting your map… ${percent}%`, percent);
 			});
 			linkShare = { dataset, anonymised, url };
-			if (linkIsCurrent()) showShareLink();
+			if (!linkIsCurrent()) return setShareStatus(""); // another map was imported meanwhile
+			showShareLink();
+			// A page may only open another app right after a tap. After a long
+			// encryption that moment has passed, so the button is tapped once more.
+			if (navigator.userActivation && navigator.userActivation.isActive) openWhatsApp();
+			else setShareStatus("Your map is encrypted. Tap “Send your map with WhatsApp” again to open WhatsApp.");
 		} catch (err) {
 			console.error("Error sharing the map:", err);
-			setShareStatus("The map could not be uploaded. Check your connection, close this screen and try again.");
+			setShareStatus("The map could not be encrypted and uploaded. Check your connection and try again.");
 		} finally {
 			uploading = false;
+			shareSendBtn.disabled = false;
 			refreshNamesSwitches();
 		}
 	}
@@ -344,11 +367,7 @@
 	document.addEventListener("keydown", (e) => {
 		if (e.key === "Escape" && shareView.style.display !== "none") closeShareView();
 	});
-	shareSendBtn.addEventListener("click", () => {
-		if (!linkIsCurrent()) return;
-		const text = `${shareText.value.trim()}\n\n${linkShare.url}`.trim();
-		window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener");
-	});
+	shareSendBtn.addEventListener("click", sendMap);
 	$("share-downloads").addEventListener("click", async (e) => {
 		const format = e.target.closest("[data-format]")?.dataset.format;
 		if (!format || !currentDataset) return;
@@ -361,7 +380,7 @@
 	});
 
 	/* ------------------------------------------------------------------
-	 * Names of the contributors, and the "Anonymise names" switch at the
+	 * Names of the contributors, and the "Anonymise group members' names" switch at the
 	 * top of the report and "Share map" views.
 	 *
 	 * The map itself (marker popups) always shows the names in the chat.
@@ -409,7 +428,7 @@
 		linkShare = null; // the uploaded map has the other names
 		refreshNamesSwitches();
 		if (reportView.style.display !== "none") openReport(shareData()); // report and carousel
-		if (shareView.style.display !== "none") openShareView(); // a new private link
+		if (shareView.style.display !== "none") openShareView(); // the link shown belonged to the other names
 	}
 	namesSwitches.forEach((label) => label.querySelector("input").addEventListener("change", (e) => setNamesAnonymised(e.target.checked)));
 
@@ -425,7 +444,7 @@
 	};
 	createBtn.addEventListener("click", openCreateModal);
 	reportBtn.addEventListener("click", () => {
-		if (currentDataset) openReport(shareData()); // also holds the photo zip; city names while "Anonymise names" is on
+		if (currentDataset) openReport(shareData()); // also holds the photo zip; city names while "Anonymise group members' names" is on
 	});
 	dataBtn.addEventListener("click", openShareView);
 

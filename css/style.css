@@ -2969,27 +2969,30 @@ body {
     line-height: 1.45;
 }
 
+/* "Disclaimer" looks like the other buttons of the views: same size, dark grey, no border */
 .view-disclaimer summary {
     display: inline-flex;
     align-items: center;
-    gap: 0.35rem;
-    font-size: 0.85rem;
+    height: 2.4rem;
+    padding: 0 1rem;
+    border: none;
+    border-radius: 0.8rem;
+    background-color: #454444;
+    color: #f0f0f0;
+    font-size: 0.95rem;
     font-weight: 700;
     cursor: pointer;
     list-style: none;
     user-select: none;
 }
 
+.view-disclaimer summary:hover,
+.view-disclaimer[open] summary {
+    background-color: #555555;
+}
+
 .view-disclaimer summary::-webkit-details-marker {
     display: none;
-}
-
-.view-disclaimer summary svg {
-    transition: transform 0.15s ease;
-}
-
-.view-disclaimer[open] summary svg {
-    transform: rotate(180deg);
 }
 
 .view-disclaimer p {
