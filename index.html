@@ -71,10 +71,10 @@
 	<!-- Privacy-friendly analytics by Plausible -->
 	<!-- js/boot.js runs first: it takes the key of a private map link out of the
 	     address bar and tells the analytics below to send only the page's path. -->
-	<script src="js/boot.js?v=2026120326"></script>
+	<script src="js/boot.js?v=2026120329"></script>
 	<script async src="https://plausible.io/js/pa-QduxjHDqhSJD-xbl4uDZG.js"></script>
 
-	<link rel="stylesheet" href="css/style.css?v=2026120326" />
+	<link rel="stylesheet" href="css/style.css?v=2026120329" />
 	<style>
 		html, body {
 			background-color: #2D2C2C !important;
@@ -246,6 +246,13 @@
 				</div>
 			</div>
 
+			<!-- "Anonymise names" switch (js/app.js): only shown for a map made from a chat in this session -->
+			<label class="names-switch" data-names-switch style="display: none;">
+				<input type="checkbox" class="names-switch__input" role="switch" checked />
+				<span class="names-switch__track" aria-hidden="true"></span>
+				<span class="names-switch__text"><strong>Anonymise names</strong><span class="names-switch__hint"></span></span>
+			</label>
+
 			<section class="report-section">
 				<h2 class="report-section__title">Your message</h2>
 				<div class="share-panel__busy">
@@ -264,7 +271,7 @@
 				</div>
 				<button type="button" id="share-edit" class="share-edit">✏️ <span>Edit message</span></button>
 				<div class="report-section__buttons">
-					<button id="share-send" type="button" class="report-toolbar__btn report-toolbar__btn--primary share-send" disabled>Send Map with WhatsApp</button>
+					<button id="share-send" type="button" class="report-toolbar__btn report-toolbar__btn--primary share-send" disabled>Send your map with WhatsApp</button>
 				</div>
 			</section>
 
@@ -274,8 +281,8 @@
 			</section>
 
 			<section class="report-section share-notes">
-				<h2 class="report-section__title">Need even more privacy?</h2>
-				<p>Download the ZIP file, share it via WhatsApp, and ask the others to open the ZIP file with the WhatsApp Maps app. This way nothing is stored online.</p>
+				<h2 class="report-section__title">🔒🔒 Need even more privacy?</h2>
+				<p>Download your WhatsApp Map, share it via WhatsApp, and ask the others to open the ZIP file with the WhatsApp Maps app. This way nothing is stored online.</p>
 				<div id="share-downloads" class="report-section__buttons">
 					<button type="button" class="report-toolbar__btn" data-format="zip" title="A ZIP file with the GeoJSON and the photos">Download ZIP</button>
 					<button type="button" class="report-toolbar__btn" data-format="geojson" title="The map data, without the photos">Download GeoJSON</button>
@@ -289,6 +296,7 @@
 				<summary>Disclaimer <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
 				<p>We have made every effort to develop an app that converts WhatsApp chats and photos into maps and reports with the highest possible accuracy. However, we cannot accept responsibility for any errors, omissions, or inconsistencies that may occur. Please always make your own judgement about the accuracy of the maps and reports and validate the information using other sources. While we take data privacy and security seriously, we cannot be held responsible for any misuse of data shared via the app. If you encounter any issues or have feedback, please reach out.</p>
 			</details>
+			<p class="view-trademark">WhatsApp™ is a trademark of Meta. WhatsApp Maps is an independent project.</p>
 		</div>
 
 		<!-- Report: social media carousel, PDF buttons, then the report itself -->
@@ -299,6 +307,13 @@
 					<button id="report-close" type="button" class="report-toolbar__btn report-toolbar__btn--close" title="Close" aria-label="Close"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
 				</div>
 			</div>
+
+			<!-- "Anonymise names" switch (js/app.js): only shown for a map made from a chat in this session -->
+			<label class="names-switch" data-names-switch style="display: none;">
+				<input type="checkbox" class="names-switch__input" role="switch" checked />
+				<span class="names-switch__track" aria-hidden="true"></span>
+				<span class="names-switch__text"><strong>Anonymise names</strong><span class="names-switch__hint"></span></span>
+			</label>
 
 			<section class="report-section">
 				<h2 class="report-section__title">Social media format</h2>
@@ -332,6 +347,7 @@
 				<summary>Disclaimer <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
 				<p>We have made every effort to develop an app that converts WhatsApp chats and photos into maps and reports with the highest possible accuracy. However, we cannot accept responsibility for any errors, omissions, or inconsistencies that may occur. Please always make your own judgement about the accuracy of the maps and reports and validate the information using other sources. While we take data privacy and security seriously, we cannot be held responsible for any misuse of data shared via the app. If you encounter any issues or have feedback, please reach out.</p>
 			</details>
+			<p class="view-trademark">WhatsApp™ is a trademark of Meta. WhatsApp Maps is an independent project.</p>
 		</div>
 
 		<!-- Opened from a private map link without its key (the part after "#" was lost): asks for it (js/private.js) -->
@@ -357,14 +373,14 @@
 
 	<!-- The ?v= number makes browsers fetch all files of one release together.
 	     Change it (here and on the stylesheet link) whenever a file changes. -->
-	<script src="js/config.js?v=2026120326"></script>
-	<script src="js/utils.js?v=2026120326"></script>
-	<script src="js/import_whatsapp.js?v=2026120326"></script>
-	<script src="js/map.js?v=2026120326"></script>
-	<script src="js/report.js?v=2026120326"></script>
-	<script src="js/share.js?v=2026120326"></script>
-	<script src="js/private.js?v=2026120326"></script>
-	<script src="js/pwa.js?v=2026120326"></script>
-	<script src="js/app.js?v=2026120326"></script>
+	<script src="js/config.js?v=2026120329"></script>
+	<script src="js/utils.js?v=2026120329"></script>
+	<script src="js/import_whatsapp.js?v=2026120329"></script>
+	<script src="js/map.js?v=2026120329"></script>
+	<script src="js/report.js?v=2026120329"></script>
+	<script src="js/share.js?v=2026120329"></script>
+	<script src="js/private.js?v=2026120329"></script>
+	<script src="js/pwa.js?v=2026120329"></script>
+	<script src="js/app.js?v=2026120329"></script>
 </body>
 </html>

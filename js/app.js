@@ -28,6 +28,13 @@
 	const filePickerButton = $("filePickerButton");
 
 	let currentDataset = null; // GeoJSON FeatureCollection (== currentDataset in React)
+	// Names of the contributors. A chat imported in this session shows the names
+	// in the chat on the map; what is shared (report, private link, downloads)
+	// uses city names instead while the "Anonymise names" switch is on.
+	// observerNames is { city name: name in the chat }, or null when the map was
+	// not made from a chat here (then there is nothing to switch).
+	let observerNames = null;
+	let namesAnonymised = true;
 
 	/* ------------------------------------------------------------------
 	 * Browser recommendation (from main.js)
@@ -208,7 +215,8 @@
 	const handleDownloadMap = async (format) => {
 		if (!currentDataset) return;
 		// "zip" = the GeoJSON plus the photos from the chat (currentData.imgZip, map.js)
-		const file = format === "zip" ? await mapDataZip(currentDataset, currentData.imgZip) : mapDataFile(currentDataset, format);
+		const shared = shareData(); // with city names while "Anonymise names" is on
+		const file = format === "zip" ? await mapDataZip(shared.data, shared.imgZip) : mapDataFile(shared.data, format);
 		saveFile(file);
 	};
 	function saveFile(file) {
@@ -223,10 +231,10 @@
 	/* ------------------------------------------------------------------
 	 * "Share map" view (the "Map" button). The map and its photos are
 	 * encrypted and uploaded (js/private.js), once per map; the message with
-	 * the private link is then sent with "Send Map with WhatsApp". The text
+	 * the private link is then sent with "Send your map with WhatsApp". The text
 	 * of the message can be edited, the link cannot. Below: the downloads.
 	 * ---------------------------------------------------------------- */
-	let linkShare = null; // { dataset, url }: the map that was uploaded and its private link
+	let linkShare = null; // { dataset, anonymised, url }: the map that was uploaded and its private link
 	let uploading = false;
 	let messageDataset = null; // the map the message text was written for
 	const shareView = $("share-view");
@@ -258,12 +266,15 @@
 		shareText.focus();
 		shareText.setSelectionRange(shareText.value.length, shareText.value.length);
 	});
+	// the link on screen belongs to this map, with the names as the switch is now
+	const linkIsCurrent = () => Boolean(linkShare) && linkShare.dataset === currentDataset && linkShare.anonymised === namesAnonymised;
+
 	// Copy button: the message as it will be sent (the link too, once it is ready)
 	const shareCopyBtn = $("share-copy");
 	let copyDoneTimer = null;
 	shareCopyBtn.addEventListener("click", async () => {
-		const ready = linkShare && linkShare.dataset === currentDataset;
-		const text = `${shareText.value.trim()}${ready ? "\n" + linkShare.url : ""}`.trim();
+		const ready = linkIsCurrent();
+		const text = `${shareText.value.trim()}${ready ? "\n\n" + linkShare.url : ""}`.trim();
 		try {
 			await navigator.clipboard.writeText(text);
 		} catch (err) {
@@ -303,25 +314,29 @@
 			shareText.value = PrivateShare.messageFor(name);
 		}
 		fitShareText();
-		if (linkShare && linkShare.dataset === currentDataset) return showShareLink();
+		if (linkIsCurrent()) return showShareLink();
 		if (uploading) return; // the view was closed and opened again during the upload
 		shareLink.style.display = "none";
 		shareSendBtn.disabled = true;
 		if (!navigator.onLine) return setShareStatus("You are offline. Connect to the internet to share the map as a link.");
 		uploading = true;
+		refreshNamesSwitches();
 		try {
 			const dataset = currentDataset;
-			const { url } = await PrivateShare.upload(dataset, currentData.imgZip, name, (done, total) => {
+			const anonymised = namesAnonymised;
+			const shared = shareData(); // what is encrypted has the names the switch says
+			const { url } = await PrivateShare.upload(shared.data, shared.imgZip, name, (done, total) => {
 				const percent = Math.round((done / total) * 100);
 				setShareStatus(`Encrypting your map… ${percent}%`, percent);
 			});
-			linkShare = { dataset, url };
-			if (dataset === currentDataset) showShareLink();
+			linkShare = { dataset, anonymised, url };
+			if (linkIsCurrent()) showShareLink();
 		} catch (err) {
 			console.error("Error sharing the map:", err);
 			setShareStatus("The map could not be uploaded. Check your connection, close this screen and try again.");
 		} finally {
 			uploading = false;
+			refreshNamesSwitches();
 		}
 	}
 	const closeShareView = () => (shareView.style.display = "none");
@@ -330,8 +345,8 @@
 		if (e.key === "Escape" && shareView.style.display !== "none") closeShareView();
 	});
 	shareSendBtn.addEventListener("click", () => {
-		if (!linkShare) return;
-		const text = `${shareText.value.trim()}\n${linkShare.url}`.trim();
+		if (!linkIsCurrent()) return;
+		const text = `${shareText.value.trim()}\n\n${linkShare.url}`.trim();
 		window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener");
 	});
 	$("share-downloads").addEventListener("click", async (e) => {
@@ -345,6 +360,59 @@
 		}
 	});
 
+	/* ------------------------------------------------------------------
+	 * Names of the contributors, and the "Anonymise names" switch at the
+	 * top of the report and "Share map" views.
+	 *
+	 * The map itself (marker popups) always shows the names in the chat.
+	 * What is shared uses city names ("Paris-1234") while the switch is on,
+	 * which it is by default: the report and its carousel, the encrypted
+	 * map behind the private link, and the downloads. Switching rebuilds
+	 * what is on screen. The names in the chat are kept in memory only.
+	 * ---------------------------------------------------------------- */
+	const namesSwitches = [...document.querySelectorAll("[data-names-switch]")];
+	const reportView = $("report-view");
+
+	// The dataset to share: the map's own data, or a copy of it with city names
+	// while the switch is on. "observersAnonymised" travels with the data so a
+	// report made from it later knows which kind of names it holds.
+	function shareData() {
+		if (!observerNames || !currentDataset) return currentData;
+		const cityOf = {};
+		for (const [city, real] of Object.entries(observerNames)) cityOf[real] = city;
+		const hasCity = (name) => Object.prototype.hasOwnProperty.call(cityOf, name);
+		const features = !namesAnonymised
+			? currentDataset.features
+			: (currentDataset.features || []).map((feature) => {
+					const props = feature.properties || {};
+					return hasCity(props.observer) ? { ...feature, properties: { ...props, observer: cityOf[props.observer] } } : feature;
+				});
+		return { data: { ...currentDataset, observersAnonymised: namesAnonymised, features }, imgZip: currentData.imgZip };
+	}
+
+	function refreshNamesSwitches() {
+		// read by report.js for its "Observer names are anonymised." note
+		window.WAMAPS_REAL_NAMES = observerNames ? !namesAnonymised : Boolean(currentDataset) && currentDataset.observersAnonymised === false;
+		for (const label of namesSwitches) {
+			label.style.display = observerNames ? "flex" : "none";
+			const input = label.querySelector("input");
+			input.checked = namesAnonymised;
+			input.disabled = uploading; // not while a map is being encrypted
+			label.querySelector(".names-switch__hint").textContent = namesAnonymised
+				? "Shared with city names, like “Paris-1234”. Your own map keeps the real names."
+				: "Shared with the names in the chat.";
+		}
+	}
+	function setNamesAnonymised(anonymise) {
+		if (!observerNames || !currentDataset || uploading || anonymise === namesAnonymised) return refreshNamesSwitches();
+		namesAnonymised = anonymise;
+		linkShare = null; // the uploaded map has the other names
+		refreshNamesSwitches();
+		if (reportView.style.display !== "none") openReport(shareData()); // report and carousel
+		if (shareView.style.display !== "none") openShareView(); // a new private link
+	}
+	namesSwitches.forEach((label) => label.querySelector("input").addEventListener("change", (e) => setNamesAnonymised(e.target.checked)));
+
 	const refreshCreateButton = () => {
 		const hasMap = Boolean(currentDataset);
 		// with a map, "Create" becomes a round back arrow that reopens the Create modal
@@ -357,7 +425,7 @@
 	};
 	createBtn.addEventListener("click", openCreateModal);
 	reportBtn.addEventListener("click", () => {
-		if (currentDataset) openReport(currentData); // currentData (map.js) also holds the photo zip
+		if (currentDataset) openReport(shareData()); // also holds the photo zip; city names while "Anonymise names" is on
 	});
 	dataBtn.addEventListener("click", openShareView);
 
@@ -396,6 +464,17 @@
 				return;
 			}
 			currentDataset = result.data;
+			// A chat: the import names every contributor after a city. The map shows
+			// the names in the chat instead; sharing starts anonymised (shareData).
+			observerNames = result.names && Object.keys(result.names).length > 0 ? result.names : null;
+			if (observerNames) {
+				for (const feature of result.data.features || []) {
+					const props = feature.properties;
+					if (props && Object.prototype.hasOwnProperty.call(observerNames, props.observer)) props.observer = observerNames[props.observer];
+				}
+			}
+			namesAnonymised = true;
+			refreshNamesSwitches();
 			mapTitleEl.textContent = "";
 			renderData({ data: result.data, imgZip: result.imgZip }, true);
 			refreshCreateButton();
@@ -431,6 +510,9 @@
 			keyModal.style.display = "none";
 			keyInput.value = "";
 			currentDataset = result.data;
+			observerNames = null; // a received map: the names are the ones it was shared with
+			namesAnonymised = true;
+			refreshNamesSwitches();
 			mapTitleEl.textContent = "";
 			renderData({ data: result.data, imgZip: result.imgZip }, true);
 			refreshCreateButton();
@@ -500,6 +582,7 @@
 
 	setDataChangedHandler((dataset) => {
 		currentDataset = dataset.data;
+		linkShare = null; // the map changed: its private link must be made again
 	});
 
 	// Service worker, files shared to / opened with the installed app, install button (pwa.js)

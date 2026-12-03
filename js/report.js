@@ -490,7 +490,7 @@
 		const obs = topEntries(s.observers, 8).map(([label, value]) => ({ label, value }));
 		const others = s.total - obs.reduce((sum, o) => sum + o.value, 0);
 		if (others > 0) obs.push({ label: `Others (${s.observers.size - 8})`, value: others });
-		grid.appendChild(card("Points per observer", hBars(obs), "Observer names are anonymised."));
+		grid.appendChild(card("Points per observer", hBars(obs), window.WAMAPS_REAL_NAMES ? null : "Observer names are anonymised."));
 
 		const timeline = buildTimeline(s.dates);
 		if (timeline) {

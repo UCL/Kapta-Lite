@@ -2962,7 +2962,7 @@ body {
     max-width: 794px;
     box-sizing: border-box;
     margin: 0;
-    padding: 1.5rem 1rem 2.5rem;
+    padding: 1.5rem 1rem 1rem;
     color: #b9b9b9;
     font-family: Ubuntu, Helvetica, Arial, sans-serif;
     font-size: 0.8rem;
@@ -3051,4 +3051,92 @@ body {
 /* "Preparing the slides… 40%" under its bar */
 #report-social-status:not(:empty) {
     margin: 0 0 0.7rem;
+}
+
+/* "Share map" message: an empty line between the text and the link, as in the message that is sent */
+.share-message a {
+    margin-top: 1.4em;
+}
+
+/* Trademark line that closes the report and "Share map" views */
+.view-trademark {
+    width: 100%;
+    max-width: 794px;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0 1rem 2.5rem;
+    color: #8f8f8f;
+    font-family: Ubuntu, Helvetica, Arial, sans-serif;
+    font-size: 0.7rem;
+}
+
+/* "Anonymise names" switch at the top of the report and "Share map" views */
+.names-switch {
+    width: 100%;
+    max-width: 794px;
+    box-sizing: border-box;
+    padding: 1rem 1rem 0;
+    align-items: center;
+    gap: 0.7rem;
+    color: #f0f0f0;
+    font-family: Ubuntu, Helvetica, Arial, sans-serif;
+    font-size: 0.95rem;
+    cursor: pointer;
+}
+
+.names-switch__input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+}
+
+.names-switch__track {
+    position: relative;
+    flex: none;
+    width: 2.8rem;
+    height: 1.6rem;
+    border-radius: 0.8rem;
+    background-color: #6b6a6a;
+    transition: background-color 0.15s ease;
+}
+
+.names-switch__track::after {
+    content: "";
+    position: absolute;
+    top: 0.2rem;
+    left: 0.2rem;
+    width: 1.2rem;
+    height: 1.2rem;
+    border-radius: 50%;
+    background-color: #ffffff;
+    transition: transform 0.15s ease;
+}
+
+.names-switch__input:checked + .names-switch__track {
+    background-color: var(--wa-green);
+}
+
+.names-switch__input:checked + .names-switch__track::after {
+    transform: translateX(1.2rem);
+}
+
+.names-switch__input:focus-visible + .names-switch__track {
+    outline: 3px solid #ffffff;
+    outline-offset: 2px;
+}
+
+.names-switch__input:disabled + .names-switch__track {
+    opacity: 0.5;
+}
+
+.names-switch__text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+}
+
+.names-switch__hint {
+    color: #b9b9b9;
+    font-size: 0.8rem;
 }

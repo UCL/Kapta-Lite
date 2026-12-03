@@ -173,8 +173,8 @@ const PrivateShare = (() => {
 		return { url: `${location.origin}${location.pathname}?map=${mapId}#k=${keyText}` };
 	}
 
-	// The text of the WhatsApp message (the user can edit it); the link goes on the line after it
-	const messageFor = (name) => `🗺️ ${name}\nOpen this WhatsApp Map.`;
+	// The text of the WhatsApp message (the user can edit it); the link follows it after an empty line
+	const messageFor = (name) => `🗺️ ${name}\nOpen this WhatsApp Map. 👇`;
 
 	/* ------------------------------------------------------------------
 	 * Receiver

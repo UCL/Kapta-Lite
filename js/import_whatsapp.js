@@ -436,6 +436,7 @@ const processText = async (text, zipInput = null) => {
 	const shuffledCapitals = [...worldCapitals].sort(() => Math.random() - 0.5);
 
 	const senderToCapital = {};
+	lastObserverNames = {}; // city name -> name in the chat, for the "Anonymise names" switch (app.js)
 	const mappingLog = Object.keys(senders).map((sender, i) => {
 		const capital = shuffledCapitals[i % shuffledCapitals.length];
 		const trimmedSender =
@@ -445,6 +446,7 @@ const processText = async (text, zipInput = null) => {
 			sender;
 		const observerName = `${capital}-${trimmedSender}`;
 		senderToCapital[sender] = observerName;
+		lastObserverNames[observerName] = sender;
 		return `• ${sender} → ${observerName}`;
 	}).join("\n");
 	
@@ -555,14 +557,18 @@ const processText = async (text, zipInput = null) => {
 // Public entry point used by app.js. Calls the untouched `processFile`
 // and resolves with { data, imgZip, groupName, processedChatFile }.
 // ------------------------------------------------------------------
+// `names` ({ city name: name in the chat }) is only there for a chat: it is
+// kept out of the map data, so the real names are never exported by accident.
+let lastObserverNames = null;
 function parseWhatsAppFile(file) {
+	lastObserverNames = null;
 	return new Promise((resolve) => {
 		const setDataDisplayMap = (data, name, imgZip = null) => {
 			data = updateMapdata(data, name);
 			// processFile assigns globalProcessedChatFile right after this
 			// callback, so wait one tick before reading it.
 			setTimeout(() => {
-				resolve({ data, imgZip, groupName: name, processedChatFile: globalProcessedChatFile });
+				resolve({ data, imgZip, groupName: name, processedChatFile: globalProcessedChatFile, names: lastObserverNames });
 			}, 0);
 		};
 		processFile(file, setDataDisplayMap, (error) => resolve({ data: null, error }));
