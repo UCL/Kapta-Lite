@@ -231,15 +231,11 @@
 	/* ------------------------------------------------------------------
 	 * "Share map" view (the "Map" button). "Send your map with WhatsApp"
 	 * encrypts and uploads the map and its photos (js/private.js), then opens
-	 * WhatsApp with the message and the private link. The text of the message
-	 * can be edited, the link cannot. Below: the downloads.
+	 * WhatsApp with a message that holds the private link. Below: the downloads.
 	 * ---------------------------------------------------------------- */
 	let linkShare = null; // { dataset, anonymised, url }: the map that was uploaded and its private link
 	let uploading = false;
-	let messageDataset = null; // the map the message text was written for
 	const shareView = $("share-view");
-	const shareText = $("share-message-text");
-	const shareLink = $("share-message-link");
 	const shareViewStatus = $("share-view-status");
 	const shareProgress = $("share-progress");
 	const shareProgressBar = $("share-progress-bar");
@@ -256,51 +252,8 @@
 			shareProgress.setAttribute("aria-valuenow", String(percent));
 		}
 	};
-	// the text box is as tall as its text
-	const fitShareText = () => {
-		shareText.style.height = "auto";
-		shareText.style.height = `${shareText.scrollHeight}px`;
-	};
-	shareText.addEventListener("input", fitShareText);
-	$("share-edit").addEventListener("click", () => {
-		shareText.focus();
-		shareText.setSelectionRange(shareText.value.length, shareText.value.length);
-	});
-	// the link on screen belongs to this map, with the names as the switch is now
+	// the uploaded map is this one, with the names as the switch is now
 	const linkIsCurrent = () => Boolean(linkShare) && linkShare.dataset === currentDataset && linkShare.anonymised === namesAnonymised;
-
-	// Copy button: the message as it will be sent (the link too, once it is ready)
-	const shareCopyBtn = $("share-copy");
-	let copyDoneTimer = null;
-	shareCopyBtn.addEventListener("click", async () => {
-		const ready = linkIsCurrent();
-		const text = `${shareText.value.trim()}${ready ? "\n\n" + linkShare.url : ""}`.trim();
-		try {
-			await navigator.clipboard.writeText(text);
-		} catch (err) {
-			// older browsers, or no clipboard permission
-			const box = document.createElement("textarea");
-			box.value = text;
-			box.style.cssText = "position: fixed; opacity: 0;";
-			document.body.appendChild(box);
-			box.select();
-			document.execCommand("copy");
-			box.remove();
-		}
-		shareCopyBtn.classList.add("is-done");
-		shareCopyBtn.title = "Copied";
-		clearTimeout(copyDoneTimer);
-		copyDoneTimer = setTimeout(() => {
-			shareCopyBtn.classList.remove("is-done");
-			shareCopyBtn.title = "Copy the message";
-		}, 1500);
-	});
-	function showShareLink() {
-		shareLink.href = linkShare.url;
-		shareLink.textContent = linkShare.url;
-		shareLink.style.display = "";
-		setShareStatus("");
-	}
 
 	// Opens the view. Nothing is encrypted or uploaded yet: that starts with
 	// "Send your map with WhatsApp" (sendMap).
@@ -309,30 +262,26 @@
 		shareDownloadStatus.textContent = "";
 		shareView.style.display = "flex";
 		shareView.scrollTop = 0;
-		const name = WAReport.nameOf(currentData, WAReport.pointsOf(currentData));
-		if (messageDataset !== currentDataset) {
-			messageDataset = currentDataset; // another map: start from the standard text again
-			shareText.value = PrivateShare.messageFor(name);
-		}
-		fitShareText();
 		if (uploading) return; // the view was closed and opened again during the upload
 		shareSendBtn.disabled = false;
-		if (linkIsCurrent()) return showShareLink(); // already encrypted: the link is shown again
-		shareLink.style.display = "none";
 		setShareStatus("");
 	}
 
+	// WhatsApp with the message: "Open this <group> WhatsApp Map", an empty line, the private link
 	const openWhatsApp = () => {
-		const text = `${shareText.value.trim()}\n\n${linkShare.url}`.trim();
+		const name = WAReport.nameOf(currentData, WAReport.pointsOf(currentData));
+		const text = `${PrivateShare.messageFor(name)}\n\n${linkShare.url}`;
 		window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener");
 	};
 
 	// "Send your map with WhatsApp": encrypts and uploads the map (once per map
-	// and per state of the "Anonymise" switch), then opens WhatsApp with the
-	// message and the private link.
+	// and per state of the "Anonymise" switch), then opens WhatsApp.
 	async function sendMap() {
 		if (!currentDataset || uploading) return;
-		if (linkIsCurrent()) return openWhatsApp();
+		if (linkIsCurrent()) {
+			setShareStatus("");
+			return openWhatsApp();
+		}
 		if (!navigator.onLine) return setShareStatus("You are offline. Connect to the internet to share the map as a link.");
 		uploading = true;
 		shareSendBtn.disabled = true;
@@ -347,8 +296,8 @@
 				setShareStatus(`Encrypting your map… ${percent}%`, percent);
 			});
 			linkShare = { dataset, anonymised, url };
-			if (!linkIsCurrent()) return setShareStatus(""); // another map was imported meanwhile
-			showShareLink();
+			setShareStatus("");
+			if (!linkIsCurrent()) return; // another map was imported meanwhile
 			// A page may only open another app right after a tap. After a long
 			// encryption that moment has passed, so the button is tapped once more.
 			if (navigator.userActivation && navigator.userActivation.isActive) openWhatsApp();
@@ -428,7 +377,7 @@
 		linkShare = null; // the uploaded map has the other names
 		refreshNamesSwitches();
 		if (reportView.style.display !== "none") openReport(shareData()); // report and carousel
-		if (shareView.style.display !== "none") openShareView(); // the link shown belonged to the other names
+		if (shareView.style.display !== "none") openShareView(); // "Send" will encrypt the map again
 	}
 	namesSwitches.forEach((label) => label.querySelector("input").addEventListener("change", (e) => setNamesAnonymised(e.target.checked)));
 

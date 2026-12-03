@@ -54,7 +54,6 @@ body {
 }
 
 
-
 #main {
     background-color: var(--mid-green);
     width: 100vw;
@@ -269,9 +268,6 @@ body {
         color: var(--light-grey);
     }
 }
-
-
-
 
 
 #welcome-back {
@@ -751,7 +747,6 @@ body {
         width: 100%;
         height: 100%;
         pointer-events: none; /* Allow interactions to pass through */
-
 
 
         .map-actions__body {
@@ -2810,65 +2805,6 @@ body {
     cursor: pointer;
 }
 
-/* "Share map" view: the WhatsApp message, as it will look in the chat.
-   The text is a textarea (editable); the link below it is not. */
-.share-message {
-    width: 100%;
-    max-width: 440px;
-    box-sizing: border-box;
-    margin: 0 0 0.4rem;
-    padding: 0.7rem 0.9rem;
-    border-radius: 0.9rem 0.9rem 0.2rem 0.9rem;
-    background-color: #d9fdd3;
-    color: #111b21;
-    font-size: 16px; /* below 16px iOS zooms the page when the text is edited */
-    line-height: 1.4;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
-}
-
-.share-message textarea {
-    display: block;
-    width: 100%;
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-    border: none;
-    border-bottom: 1px dashed transparent;
-    outline: none;
-    resize: none;
-    overflow: hidden;
-    background: transparent;
-    color: inherit;
-    font: inherit;
-}
-
-.share-message textarea:hover,
-.share-message textarea:focus {
-    border-bottom-color: rgba(17, 27, 33, 0.45);
-}
-
-.share-message a {
-    display: block;
-    color: #027eb5;
-    overflow-wrap: anywhere;
-}
-
-.share-edit {
-    margin: 0 0 1rem;
-    padding: 0.2rem 0;
-    border: none;
-    background: none;
-    color: #f0f0f0;
-    font-family: inherit;
-    font-size: 0.85rem;
-    cursor: pointer;
-}
-
-/* only the words are underlined, not the pen */
-.share-edit span {
-    text-decoration: underline;
-}
-
 .share-send {
     height: 3rem;
     padding: 0 1.4rem;
@@ -2883,47 +2819,6 @@ body {
 
 #share-view .report-section:last-child {
     padding-bottom: 2rem;
-}
-
-/* Copy button at the top right of the message */
-.share-message {
-    position: relative;
-}
-
-.share-message textarea {
-    padding-right: 2.2rem;
-}
-
-.share-copy {
-    position: absolute;
-    top: 0.4rem;
-    right: 0.4rem;
-    width: 2rem;
-    height: 2rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0;
-    border: none;
-    border-radius: 0.5rem;
-    background-color: transparent;
-    color: #3b4a54;
-    cursor: pointer;
-}
-
-.share-copy:hover,
-.share-copy:focus-visible {
-    background-color: rgba(17, 27, 33, 0.1);
-}
-
-.share-copy__done,
-.share-copy.is-done .share-copy__copy {
-    display: none;
-}
-
-.share-copy.is-done .share-copy__done {
-    display: block;
-    color: #0f8a3b;
 }
 
 /* "X" instead of the word "Close" in the report and "Share map" views */
@@ -3036,9 +2931,9 @@ body {
     transition: width 0.25s ease;
 }
 
-/* a little room between the progress text and the message below it */
-#share-view-status:not(:empty) {
-    margin: 0 0 0.7rem;
+/* the progress bar and its text sit under the "Send" button */
+#share-view .share-panel__busy {
+    margin-top: 0.9rem;
 }
 
 /* In the report "paper" (white): centred under "Building your report…", lighter track */
@@ -3054,11 +2949,6 @@ body {
 /* "Preparing the slides… 40%" under its bar */
 #report-social-status:not(:empty) {
     margin: 0 0 0.7rem;
-}
-
-/* "Share map" message: an empty line between the text and the link, as in the message that is sent */
-.share-message a {
-    margin-top: 1.4em;
 }
 
 /* Trademark line that closes the report and "Share map" views */

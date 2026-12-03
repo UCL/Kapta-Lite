@@ -71,10 +71,10 @@
 	<!-- Privacy-friendly analytics by Plausible -->
 	<!-- js/boot.js runs first: it takes the key of a private map link out of the
 	     address bar and tells the analytics below to send only the page's path. -->
-	<script src="js/boot.js?v=2026120332"></script>
+	<script src="js/boot.js?v=2026120334"></script>
 	<script async src="https://plausible.io/js/pa-QduxjHDqhSJD-xbl4uDZG.js"></script>
 
-	<link rel="stylesheet" href="css/style.css?v=2026120332" />
+	<link rel="stylesheet" href="css/style.css?v=2026120334" />
 	<style>
 		html, body {
 			background-color: #2D2C2C !important;
@@ -237,7 +237,7 @@
 			<button id="filePickerButton">Select file</button>
 		</div>
 
-		<!-- Share map (the "Map" button): the message with the private link, the send button, how private it is, downloads -->
+		<!-- Share map (the "Map" button): the send button, how private it is, downloads -->
 		<div id="share-view" style="display: none;">
 			<div class="report-toolbar">
 				<span class="report-toolbar__title">Share map</span>
@@ -254,30 +254,19 @@
 			</label>
 
 			<section class="report-section">
-				<h2 class="report-section__title">Your message</h2>
+				<div class="report-section__buttons">
+					<button id="share-send" type="button" class="report-toolbar__btn report-toolbar__btn--primary share-send">Send your map with WhatsApp</button>
+				</div>
 				<div class="share-panel__busy">
 					<!-- Fills up while the map is encrypted and uploaded -->
 					<div id="share-progress" class="share-progress" role="progressbar" aria-label="Encrypting your map" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" style="display: none;"><div id="share-progress-bar" class="share-progress__bar"></div></div>
 					<p id="share-view-status" class="share-panel__status" role="status"></p>
 				</div>
-				<!-- The message as it will be sent: the text can be edited, the link cannot -->
-				<div class="share-message">
-					<button type="button" id="share-copy" class="share-copy" title="Copy the message" aria-label="Copy the message">
-						<svg class="share-copy__copy" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="8.500" y="8.500" width="11" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.500 5.500v-.5a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-						<svg class="share-copy__done" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-					</button>
-					<textarea id="share-message-text" rows="2" aria-label="Your message"></textarea>
-					<a id="share-message-link" target="_blank" rel="noopener" style="display: none;"></a>
-				</div>
-				<button type="button" id="share-edit" class="share-edit">✏️ <span>Edit message</span></button>
-				<div class="report-section__buttons">
-					<button id="share-send" type="button" class="report-toolbar__btn report-toolbar__btn--primary share-send">Send your map with WhatsApp</button>
-				</div>
 			</section>
 
 			<section class="report-section share-notes">
 				<h2 class="report-section__title">🔒 End-to-end encrypted</h2>
-				<p>This map is end-to-end encrypted: only the people with this link can view the map. Not even we can view your data.</p>
+				<p>When you send the map, it will be end-to-end encrypted: only the people you share the map link with can view your map. Not even we can view your data.</p>
 			</section>
 
 			<section class="report-section share-notes">
@@ -337,7 +326,11 @@
 					<button type="button" class="share-btn share-btn--whatsapp" id="report-share-whatsapp" disabled title="Share the PDF on WhatsApp" aria-label="Share the PDF on WhatsApp"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3.2a8.8 8.8 0 0 0-7.6 13.2L3.2 20.8l4.5-1.2A8.8 8.8 0 1 0 12 3.2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.3 7.6c-.5.3-1 1-.9 1.9.2 1.500 1.200 3 2.500 4.200 1.300 1.200 2.800 1.900 4 1.900.8 0 1.500-.6 1.700-1.200l.1-.7-2-1-.9 1c-1.200-.5-2.300-1.600-2.900-2.800l.9-.9-.9-2.100z" fill="currentColor"/></svg></button>
 					<button id="report-download-pdf" type="button" class="report-toolbar__btn" disabled>Download PDF</button>
 				</div>
-				<p id="report-pdf-status" class="share-panel__status" role="status"></p>
+				<div class="share-panel__progress">
+					<!-- shown while the PDF is prepared -->
+					<img id="report-pdf-loading" src="images/checkingPw.gif" alt="" width="40" height="40" style="display: none;" />
+					<p id="report-pdf-status" class="share-panel__status" role="status"></p>
+				</div>
 			</section>
 
 			<div id="report-paper" class="report-paper"></div>
@@ -373,14 +366,14 @@
 
 	<!-- The ?v= number makes browsers fetch all files of one release together.
 	     Change it (here and on the stylesheet link) whenever a file changes. -->
-	<script src="js/config.js?v=2026120332"></script>
-	<script src="js/utils.js?v=2026120332"></script>
-	<script src="js/import_whatsapp.js?v=2026120332"></script>
-	<script src="js/map.js?v=2026120332"></script>
-	<script src="js/report.js?v=2026120332"></script>
-	<script src="js/share.js?v=2026120332"></script>
-	<script src="js/private.js?v=2026120332"></script>
-	<script src="js/pwa.js?v=2026120332"></script>
-	<script src="js/app.js?v=2026120332"></script>
+	<script src="js/config.js?v=2026120334"></script>
+	<script src="js/utils.js?v=2026120334"></script>
+	<script src="js/import_whatsapp.js?v=2026120334"></script>
+	<script src="js/map.js?v=2026120334"></script>
+	<script src="js/report.js?v=2026120334"></script>
+	<script src="js/share.js?v=2026120334"></script>
+	<script src="js/private.js?v=2026120334"></script>
+	<script src="js/pwa.js?v=2026120334"></script>
+	<script src="js/app.js?v=2026120334"></script>
 </body>
 </html>

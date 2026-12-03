@@ -34,6 +34,7 @@
 	const closeBtn = $("report-close");
 	const waBtn = $("report-share-whatsapp");
 	const pdfStatus = $("report-pdf-status");
+	const pdfLoading = $("report-pdf-loading");
 	const pdfBtnLabel = pdfBtn.textContent;
 
 	let buildToken = 0; // guards against a stale build finishing after close / reopen
@@ -556,6 +557,9 @@
 		pdfBtn.disabled = true;
 		waBtn.disabled = true;
 		pdfStatus.textContent = "";
+		pdfLoading.style.display = "none";
+		pdfBtn.textContent = pdfBtnLabel;
+		pdfFilePromise = null; // the PDF of the previous report
 		paper.innerHTML = "";
 		// "Building your report… 40%" with a bar: the map is one step, each photo another
 		const loadingText = el("p", "report-loading", "Building your report…");
@@ -713,44 +717,98 @@
 
 	const pdfToolsReady = () => Boolean(window.html2canvas && window.jspdf);
 
-	async function downloadPdf() {
+	// The PDF of the report on screen, as a file. It is made once and kept until
+	// the report is rebuilt: "Download PDF" and the WhatsApp button share it.
+	let pdfFilePromise = null;
+	function pdfFile() {
+		if (!pdfFilePromise) {
+			const promise = createPdf().then((pdf) => new File([pdf.output("blob")], exportFilename("report", "pdf"), { type: "application/pdf" }));
+			promise.catch(() => {
+				if (pdfFilePromise === promise) pdfFilePromise = null; // try again next time
+			});
+			pdfFilePromise = promise;
+		}
+		return pdfFilePromise;
+	}
+	// "Preparing PDF…" with the loading image, while the PDF is made
+	const setPdfBusy = (busy) => {
+		pdfLoading.style.display = busy ? "block" : "none";
+		pdfStatus.textContent = busy ? "Preparing PDF…" : "";
+		pdfBtn.disabled = busy;
+		waBtn.disabled = busy;
+		pdfBtn.textContent = busy ? "Preparing PDF…" : pdfBtnLabel;
+	};
+	// Makes the PDF (or takes the one already made). Resolves to { file, fresh }:
+	// fresh is false when the tap that asked for it is too long ago for the
+	// browser to let the page share or open anything (it took a while to make).
+	async function preparePdf() {
 		if (!pdfToolsReady()) {
 			alert("The PDF tools could not be loaded. Check your internet connection and reload the page.");
-			return;
+			return null;
 		}
-		pdfBtn.disabled = true;
-		pdfBtn.textContent = "Preparing PDF…";
+		const token = buildToken;
+		const wasReady = Boolean(pdfFilePromise);
+		if (!wasReady) setPdfBusy(true);
 		try {
-			(await createPdf()).save(exportFilename("report", "pdf"));
+			const file = await pdfFile();
+			if (token !== buildToken) return null; // the report changed meanwhile
+			if (!wasReady) setPdfBusy(false);
+			return { file, fresh: !navigator.userActivation || navigator.userActivation.isActive };
 		} catch (err) {
 			console.error("Error creating PDF:", err);
-			alert("Sorry, the PDF could not be created.");
-		} finally {
-			pdfBtn.textContent = pdfBtnLabel;
-			pdfBtn.disabled = false;
+			if (token === buildToken) {
+				setPdfBusy(false);
+				pdfStatus.textContent = "Sorry, the PDF could not be created.";
+			}
+			return null;
 		}
 	}
+	function savePdf(file) {
+		const url = URL.createObjectURL(file);
+		const link = document.createElement("a");
+		link.href = url;
+		link.download = file.name;
+		link.click();
+		setTimeout(() => URL.revokeObjectURL(url), 2000);
+	}
 
-	pdfBtn.addEventListener("click", downloadPdf);
+	pdfBtn.addEventListener("click", async () => {
+		const pdf = await preparePdf();
+		if (pdf) savePdf(pdf.file);
+	});
 
-	// WhatsApp: hand the PDF to the phone's share sheet, or download it where that is not possible
+	// WhatsApp button. A web page cannot put a file into WhatsApp by itself: it
+	// hands the PDF to the phone's share sheet, where WhatsApp is picked. Where
+	// the browser cannot share files (most computers), the PDF is downloaded and
+	// WhatsApp opens, so it can be attached there.
+	const canSharePdf = () => {
+		try {
+			return Boolean(navigator.canShare && navigator.canShare({ files: [new File(["x"], "x.pdf", { type: "application/pdf" })] }));
+		} catch (err) {
+			return false;
+		}
+	};
 	waBtn.addEventListener("click", async () => {
-		if (!pdfToolsReady()) {
-			alert("The PDF tools could not be loaded. Check your internet connection and reload the page.");
+		const pdf = await preparePdf();
+		if (!pdf) return;
+		if (!pdf.fresh) {
+			// making the PDF took longer than the browser allows between a tap and sharing
+			pdfStatus.textContent = "The PDF is ready. Tap the WhatsApp button again to share it.";
 			return;
 		}
-		waBtn.disabled = true;
-		pdfStatus.textContent = "Preparing PDF…";
-		try {
-			const file = new File([(await createPdf()).output("blob")], exportFilename("report", "pdf"), { type: "application/pdf" });
-			const result = await window.deliverFiles([file]);
-			pdfStatus.textContent = result === "downloaded" ? "PDF downloaded. Attach it to a WhatsApp chat or group." : "";
-		} catch (err) {
-			console.error("Error sharing PDF:", err);
-			pdfStatus.textContent = "Sorry, the PDF could not be created.";
-		} finally {
-			waBtn.disabled = false;
+		if (canSharePdf()) {
+			try {
+				await navigator.share({ files: [pdf.file] });
+				pdfStatus.textContent = "";
+				return;
+			} catch (err) {
+				if (err.name === "AbortError") return; // the share sheet was closed
+				console.warn("Sharing the PDF failed, downloading it instead:", err);
+			}
 		}
+		savePdf(pdf.file);
+		window.open(`https://wa.me/?text=${encodeURIComponent(`📄 ${reportName}: WhatsApp Maps report (PDF attached)`)}`, "_blank", "noopener");
+		pdfStatus.textContent = "PDF downloaded. Attach it to your chat in WhatsApp.";
 	});
 	closeBtn.addEventListener("click", closeReport);
 	document.addEventListener("keydown", (e) => {
