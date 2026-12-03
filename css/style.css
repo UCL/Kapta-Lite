@@ -3033,3 +3033,11 @@ body {
     color: #b9b9b9;
     font-size: 0.8rem;
 }
+
+/* "Generate shareable link" (first step): dark grey with a green border.
+   "Send your map with WhatsApp" (second step) keeps the green button. */
+.share-send.share-send--generate {
+    border: 2px solid var(--wa-green);
+    background-color: #454444;
+    color: #f0f0f0;
+}

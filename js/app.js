@@ -256,8 +256,11 @@
 	// the uploaded map is this one, with the names as the switch is now
 	const linkIsCurrent = () => Boolean(linkShare) && linkShare.dataset === currentDataset && linkShare.anonymised === namesAnonymised;
 	// the button says what it will do next
+	// (first step: dark grey with a green border; second step: green)
 	const refreshSendButton = () => {
-		shareSendBtn.textContent = linkIsCurrent() ? "Send your map with WhatsApp" : "Generate shareable link";
+		const ready = linkIsCurrent();
+		shareSendBtn.textContent = ready ? "Send your map with WhatsApp" : "Generate shareable link";
+		shareSendBtn.classList.toggle("share-send--generate", !ready);
 	};
 
 	// Opens the view. Nothing is encrypted or uploaded yet: that starts with
