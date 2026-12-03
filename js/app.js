@@ -229,9 +229,10 @@
 	}
 
 	/* ------------------------------------------------------------------
-	 * "Share map" view (the "Map" button). "Send your map with WhatsApp"
-	 * encrypts and uploads the map and its photos (js/private.js), then opens
-	 * WhatsApp with a message that holds the private link. Below: the downloads.
+	 * "Share map" view (the "Map" button). One button, two steps:
+	 * "Generate shareable link" encrypts and uploads the map and its photos
+	 * (js/private.js); it then reads "Send your map with WhatsApp" and opens
+	 * WhatsApp with a message that holds the link. Below: the downloads.
 	 * ---------------------------------------------------------------- */
 	let linkShare = null; // { dataset, anonymised, url }: the map that was uploaded and its private link
 	let uploading = false;
@@ -254,9 +255,13 @@
 	};
 	// the uploaded map is this one, with the names as the switch is now
 	const linkIsCurrent = () => Boolean(linkShare) && linkShare.dataset === currentDataset && linkShare.anonymised === namesAnonymised;
+	// the button says what it will do next
+	const refreshSendButton = () => {
+		shareSendBtn.textContent = linkIsCurrent() ? "Send your map with WhatsApp" : "Generate shareable link";
+	};
 
 	// Opens the view. Nothing is encrypted or uploaded yet: that starts with
-	// "Send your map with WhatsApp" (sendMap).
+	// "Generate shareable link" (sendMap).
 	function openShareView() {
 		if (!currentDataset) return;
 		shareDownloadStatus.textContent = "";
@@ -264,7 +269,8 @@
 		shareView.scrollTop = 0;
 		if (uploading) return; // the view was closed and opened again during the upload
 		shareSendBtn.disabled = false;
-		setShareStatus("");
+		refreshSendButton();
+		setShareStatus(linkIsCurrent() ? "Your link is ready." : "");
 	}
 
 	// WhatsApp with the message: "Open this <group> WhatsApp Map", an empty line, the private link
@@ -274,14 +280,12 @@
 		window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener");
 	};
 
-	// "Send your map with WhatsApp": encrypts and uploads the map (once per map
-	// and per state of the "Anonymise" switch), then opens WhatsApp.
+	// The button of the view. First step, "Generate shareable link": encrypts and
+	// uploads the map (once per map and per state of the "Anonymise" switch).
+	// Second step, "Send your map with WhatsApp": opens WhatsApp with the link.
 	async function sendMap() {
 		if (!currentDataset || uploading) return;
-		if (linkIsCurrent()) {
-			setShareStatus("");
-			return openWhatsApp();
-		}
+		if (linkIsCurrent()) return openWhatsApp();
 		if (!navigator.onLine) return setShareStatus("You are offline. Connect to the internet to share the map as a link.");
 		uploading = true;
 		shareSendBtn.disabled = true;
@@ -296,18 +300,14 @@
 				setShareStatus(`Encrypting your map… ${percent}%`, percent);
 			});
 			linkShare = { dataset, anonymised, url };
-			setShareStatus("");
-			if (!linkIsCurrent()) return; // another map was imported meanwhile
-			// A page may only open another app right after a tap. After a long
-			// encryption that moment has passed, so the button is tapped once more.
-			if (navigator.userActivation && navigator.userActivation.isActive) openWhatsApp();
-			else setShareStatus("Your map is encrypted. Tap “Send your map with WhatsApp” again to open WhatsApp.");
+			setShareStatus(linkIsCurrent() ? "Your link is ready." : ""); // not when another map was imported meanwhile
 		} catch (err) {
 			console.error("Error sharing the map:", err);
 			setShareStatus("The map could not be encrypted and uploaded. Check your connection and try again.");
 		} finally {
 			uploading = false;
 			shareSendBtn.disabled = false;
+			refreshSendButton();
 			refreshNamesSwitches();
 		}
 	}
@@ -377,7 +377,7 @@
 		linkShare = null; // the uploaded map has the other names
 		refreshNamesSwitches();
 		if (reportView.style.display !== "none") openReport(shareData()); // report and carousel
-		if (shareView.style.display !== "none") openShareView(); // "Send" will encrypt the map again
+		if (shareView.style.display !== "none") openShareView(); // back to "Generate shareable link"
 	}
 	namesSwitches.forEach((label) => label.querySelector("input").addEventListener("change", (e) => setNamesAnonymised(e.target.checked)));
 
@@ -551,6 +551,7 @@
 	setDataChangedHandler((dataset) => {
 		currentDataset = dataset.data;
 		linkShare = null; // the map changed: its private link must be made again
+		refreshSendButton();
 	});
 
 	// Service worker, files shared to / opened with the installed app, install button (pwa.js)
