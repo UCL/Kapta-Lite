@@ -1,0 +1,19 @@
+# AWS Amplify Hosting: the files of this branch are published as they are in
+# the repository (there is no build step), with one addition.
+#
+# The Mapbox token is not kept in the repository: GitHub refuses pushes that
+# contain it. Set it in the Amplify console (Hosting > Environment variables)
+# as MAPBOX_TOKEN; the command below adds it to js/config.js at deploy time.
+# Without the variable the map uses OpenStreetMap tiles.
+version: 1
+frontend:
+  phases:
+    build:
+      commands:
+        - if [ -n "$MAPBOX_TOKEN" ]; then printf '\n// added at deploy time (amplify.yml)\nMAPBOX_TOKEN = "%s";\n' "$MAPBOX_TOKEN" >> js/config.js; fi
+  artifacts:
+    baseDirectory: /
+    files:
+      - '**/*'
+  cache:
+    paths: []
