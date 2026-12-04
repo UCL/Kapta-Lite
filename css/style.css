@@ -587,13 +587,13 @@ body {
     outline: none;
     box-shadow: none;
     }
-    /* Wider pill shape so the longer label fits on one line */
+    /* Pill shape, as wide as its icon and text */
     #create {
         width: auto;
-        min-width: 18rem;
+        min-width: 0;
         height: auto;
         min-height: 3.5rem;
-        padding: 0.6rem 1.4rem;
+        padding: 0.6rem 1.1rem;
         border-radius: 1.75rem;
         white-space: nowrap;
     }
@@ -1734,7 +1734,7 @@ body {
     max-width: calc(100vw - 6.5rem);
     height: 3.5rem;
     min-height: 3.5rem;
-    padding: 0.4rem 1.4rem;
+    padding: 0.4rem 1.1rem;
     margin: 0;
     border-radius: 1.75rem;
     box-sizing: border-box;
@@ -3373,7 +3373,7 @@ body {
 #map-actions-container .map-action-btn {
     width: auto;
     min-width: 0;
-    padding-inline: 1.3rem;
+    padding-inline: 1.1rem;
 }
 
 /* The basemap button is a rounded square, like the language button under it */
