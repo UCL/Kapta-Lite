@@ -71,10 +71,10 @@
 	<!-- Privacy-friendly analytics by Plausible -->
 	<!-- js/boot.js runs first: it takes the key of a private map link out of the
 	     address bar and tells the analytics below to send only the page's path. -->
-	<script src="js/boot.js?v=2026120349"></script>
+	<script src="js/boot.js?v=2026120357"></script>
 	<script async src="https://plausible.io/js/pa-QduxjHDqhSJD-xbl4uDZG.js"></script>
 
-	<link rel="stylesheet" href="css/style.css?v=2026120349" />
+	<link rel="stylesheet" href="css/style.css?v=2026120357" />
 	<style>
 		html, body {
 			background-color: #2D2C2C !important;
@@ -85,7 +85,7 @@
 </head>
 <body style="background-color: #2D2C2C; margin: 0; padding: 0;">
 	<!-- Page heading for search engines and screen readers (visually hidden) -->
-	<h1 class="visually-hidden">WhatsApp Maps – Private community maps</h1>
+	<h1 class="visually-hidden" data-i18n>WhatsApp Maps – Private community maps</h1>
 	<noscript>
 		<div style="padding: 2rem; color: #f0f0f0; font-family: sans-serif; text-align: center;">
 			<p><strong>WhatsApp Maps</strong> turns a WhatsApp group chat into a private community map of the locations and photos shared in it.</p>
@@ -96,6 +96,27 @@
 
 	<div id="main">
 
+		<!-- Icons of the buttons: <svg class="ico"><use href="#i-name"/></svg> (drawn with the button's text colour) -->
+		<svg width="0" height="0" style="position: absolute;" aria-hidden="true" focusable="false">
+			<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+			<symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.300 10.700l7.400-4.300M8.300 13.300l7.400 4.300"/></symbol>
+			<symbol id="i-report" viewBox="0 0 24 24"><path d="M7 3.500h6.500L18 8v12a.5.5 0 0 1-.5.5h-10.500a.5.5 0 0 1-.5-.5V4a.5.5 0 0 1 .5-.5zM13.500 3.500V8H18M9.500 12.500h5M9.500 16h5"/></symbol>
+			<symbol id="i-map" viewBox="0 0 24 24"><path d="M2.500 6.500v14l6-3 7 3 6-3v-14l-6 3-7-3-6 3zM8.500 3.500v14M15.500 6.500v14"/></symbol>
+			<symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></symbol>
+			<symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v12M7 11l5 5 5-5M4 20h16"/></symbol>
+			<symbol id="i-open" viewBox="0 0 24 24"><path d="M11 6H4.500v13.500H18V13M11.500 12.500l8.500-8.500M13.500 4H20v6.500"/></symbol>
+			<symbol id="i-install" viewBox="0 0 24 24"><rect x="6.500" y="2.500" width="11" height="19" rx="2.500"/><path d="M12 7.500v7M9 12l3 3 3-3"/></symbol>
+			<symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.700 0l3-3a4 4 0 0 0-5.700-5.700l-1 1M14 10a4 4 0 0 0-5.700 0l-3 3a4 4 0 0 0 5.700 5.700l1-1"/></symbol>
+			<symbol id="i-whatsapp" viewBox="0 0 24 24"><path d="M12 3.200a8.800 8.800 0 0 0-7.600 13.200L3.200 20.800l4.500-1.200A8.800 8.800 0 1 0 12 3.200z" stroke-width="1.8"/><path d="M9.300 7.600c-.5.3-1 1-.9 1.900.2 1.500 1.200 3 2.500 4.200 1.300 1.200 2.800 1.900 4 1.900.8 0 1.500-.6 1.700-1.200l.1-.7-2-1-.9 1c-1.200-.5-2.300-1.600-2.900-2.800l.9-.9-.9-2.100z" fill="currentColor" stroke="none"/></symbol>
+			<symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+			<symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3L10 14M21 3l-6.500 18-4.500-7-7-4.500z"/></symbol>
+			<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.500M12 7.500v.1"/></symbol>
+			<symbol id="i-paste" viewBox="0 0 24 24"><rect x="5.500" y="5" width="13" height="16" rx="2"/><path d="M9 5V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v1M9 11h6M9 15h6"/></symbol>
+			<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+			<symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></symbol>
+			<symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6.500 7l1 13h9l1-13"/></symbol>
+		</svg>
+
 		<!-- askphotos.earth brand (top-left) — shown once the loader is gone -->
 		<div id="brand" style="position: fixed; top: 5px; left: 0px; display: none; align-items: center; gap: 4px; z-index: 9998; background-color: transparent; padding: 4px 6px; border-radius: 8px;">
 			<a href="https://whatsappmaps.org" style="display: flex; align-items: center; gap: 5px; color: #25D365; text-decoration: none; font-size: 18px; font-weight: 500; font-family: Ubuntu, Helvetica, Arial, sans-serif;">
@@ -105,7 +126,7 @@
 		</div>
 
 		<!-- Offline indicator -->
-		<div id="offline-message" style="position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background-color: #FF6B35; color: white; padding: 12px 24px; border-radius: 8px; z-index: 10000; box-shadow: 0 4px 12px rgba(0,0,0,0.3); font-size: 14px; font-weight: bold; display: none;">
+		<div id="offline-message" style="position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background-color: #FF6B35; color: white; padding: 12px 24px; border-radius: 8px; z-index: 10000; box-shadow: 0 4px 12px rgba(0,0,0,0.3); font-size: 14px; font-weight: bold; display: none;" data-i18n>
 			📶 You're offline. Some features may be limited.
 		</div>
 		<div id="online-dot" title="Online" style="position: fixed; top: 10px; left: 50%; width: 12px; height: 12px; border-radius: 50%; background-color: transparent; z-index: 9999; opacity: 0.7;"></div>
@@ -117,10 +138,15 @@
 		<div id="map">
 			<div id="drag-overlay" class="drag-overlay" style="display: none;">
 				<div class="drag-message">
-					<h3>Drop your file here</h3>
+					<h3 data-i18n>Drop your file here</h3>
 				</div>
 			</div>
 			<div id="map-title" class="map-title"></div>
+
+			<!-- Language: opens a menu with the app's languages (js/i18n.js) -->
+			<button id="lang-toggle" class="map-button" type="button" title="Language" aria-label="Language">
+				<svg class="ico" aria-hidden="true"><use href="#i-globe"/></svg>
+			</button>
 
 			<button id="base-map--toggle" class="map-button" title="Switch to satellite view">
 				<svg class="svg-inline--fa" viewBox="0 0 576 512" fill="currentColor" style="color: #3a3a3a;" aria-hidden="true"><path d="M264.5 5.2c14.9-6.9 32.1-6.9 47 0l218.6 101c8.5 3.9 13.9 12.4 13.9 21.8s-5.4 17.9-13.9 21.8l-218.6 101c-14.9 6.9-32.1 6.9-47 0L45.9 149.8C37.4 145.8 32 137.3 32 128s5.4-17.9 13.9-21.8L264.5 5.2zM476.9 209.6l53.2 24.6c8.5 3.9 13.9 12.4 13.9 21.8s-5.4 17.9-13.9 21.8l-218.6 101c-14.9 6.9-32.1 6.9-47 0L45.9 277.8C37.4 273.8 32 265.3 32 256s5.4-17.9 13.9-21.8l53.2-24.6 152 70.2c23.4 10.8 50.4 10.8 73.8 0l152-70.2zm-152 198.2l152-70.2 53.2 24.6c8.5 3.9 13.9 12.4 13.9 21.8s-5.4 17.9-13.9 21.8l-218.6 101c-14.9 6.9-32.1 6.9-47 0L45.9 405.8C37.4 401.8 32 393.3 32 384s5.4-17.9 13.9-21.8l53.2-24.6 152 70.2c23.4 10.8 50.4 10.8 73.8 0z"/></svg>
@@ -134,18 +160,14 @@
 					<div class="map-actions__body">
 						<form class="filter__form"></form>
 						<div class="map-actions__buttons">
+							<!-- "Create" opens the Create modal; with a map on screen it is a round "+" and "Share" shows next to it -->
 							<button id="create" type="button" class="map-action-btn">
-								<svg class="create-back-icon" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-								<svg class="map-action-icon create-plus-icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg>
-								<span class="map-action-label" style="color: #3a3a3a;">Create WhatsApp Map</span>
+								<svg class="ico map-action-icon" aria-hidden="true"><use href="#i-plus"/></svg>
+								<span class="map-action-label" data-i18n>Create</span>
 							</button>
-							<button id="open-report" type="button" class="map-action-btn" style="display: none;">
-								<svg class="map-action-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M7 3.500h6.500L18 8v12a.5.5 0 0 1-.5.5h-10.500a.5.5 0 0 1-.5-.5V4a.5.5 0 0 1 .5-.5zM13.500 3.500V8H18M9.500 12.500h5M9.500 16h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-								<span class="map-action-label" style="color: #3a3a3a;">Report</span>
-							</button>
-							<button id="open-data" type="button" class="map-action-btn" style="display: none;">
-								<svg class="map-action-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M2.500 6.500v14l6-3 7 3 6-3v-14l-6 3-7-3-6 3zM8.500 3.500v14M15.500 6.500v14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-								<span class="map-action-label" style="color: #3a3a3a;">Map</span>
+							<button id="open-share" type="button" class="map-action-btn" style="display: none;">
+								<svg class="ico map-action-icon" aria-hidden="true"><use href="#i-share"/></svg>
+								<span class="map-action-label" data-i18n>Share</span>
 							</button>
 						</div>
 					</div>
@@ -153,75 +175,77 @@
 
 				<!-- "Create" modal -->
 				<div id="sharing-modal" style="display: none;">
-					<button class="modal-close btn" id="create-modal-close">
+					<button class="modal-close btn" id="create-modal-close" title="Close" aria-label="Close" data-i18n-attr="title aria-label">
 						<svg class="svg-inline--fa btn-icon" viewBox="0 0 384 512" fill="currentColor" aria-hidden="true"><path d="M376.6 84.5c11.3-13.6 9.5-33.8-4.1-45.1s-33.8-9.5-45.1 4.1L192 206 56.6 43.5C45.3 29.9 25.1 28.1 11.5 39.4S-3.9 70.9 7.4 84.5L150.3 256 7.4 427.5c-11.3 13.6-9.5 33.8 4.1 45.1s33.8 9.5 45.1-4.1L192 306 327.4 468.5c11.3 13.6 31.5 15.4 45.1 4.1s15.4-31.5 4.1-45.1L233.7 256 376.6 84.5z"/></svg>
 					</button>
 					<div class="modal-content">
 						<div class="option-button-container" style="display: flex; flex-direction: column; gap: 10px;">
-							<p style="text-align: center; margin: 0 0 16px; font-size: 1.1rem;"><strong>“WhatsApp Maps are private community maps made with WhatsApp”</strong></p>
+							<p style="text-align: center; margin: 0 0 16px; font-size: 1.1rem;"><strong data-i18n>“WhatsApp Maps are private community maps made with WhatsApp”</strong></p>
 							<!-- Shown when the browser offers to install the app (js/pwa.js) -->
-							<button class="btn" id="install-app-btn" style="height: 45px; width: 220px; flex: none; align-self: center; display: none;">Install app</button>
+							<button class="btn" id="install-app-btn" style="height: 45px; width: 220px; flex: none; align-self: center; display: none;"><svg class="ico" aria-hidden="true"><use href="#i-install"/></svg><span data-i18n>Install app</span></button>
 							<div style="display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px;">
-								<button class="btn" id="import-chat-btn" style="height: 45px; width: 220px; flex: none;">Import chat</button>
-								<button class="btn" id="demo-chat-btn" style="height: 45px; width: 220px; flex: none;">Open demo chat</button>
+								<button class="btn" id="import-chat-btn" style="height: 45px; width: 220px; flex: none;"><svg class="ico" aria-hidden="true"><use href="#i-download"/></svg><span data-i18n>Import chat</span></button>
+								<button class="btn" id="demo-chat-btn" style="height: 45px; width: 220px; flex: none;"><svg class="ico" aria-hidden="true"><use href="#i-open"/></svg><span data-i18n>Open demo chat</span></button>
 							</div>
-							<p id="install-ios-hint" style="text-align: center; font-size: 0.85rem; color: #4a4a4a; margin: 0; display: none;">📲 To install the app, tap Share and then “Add to Home Screen”.</p>
+							<p id="install-ios-hint" style="text-align: center; font-size: 0.85rem; color: #4a4a4a; margin: 0; display: none;" data-i18n>📲 To install the app, tap Share and then “Add to Home Screen”.</p>
 
 							<!-- "?" shows / hides the explanations below -->
-							<button type="button" id="modal-more-btn" class="modal-more-btn" title="What is this?" aria-label="What is this?" aria-expanded="false" aria-controls="modal-more">?</button>
+							<button type="button" id="modal-more-btn" class="modal-more-btn" title="What is this?" aria-label="What is this?" data-i18n-attr="title aria-label" aria-expanded="false" aria-controls="modal-more">?</button>
 
 							<div id="modal-more" style="display: none; flex-direction: column; gap: 10px;">
-								<button type="button" class="how-btn" id="export-help-link" aria-expanded="false" aria-controls="export-help"><span id="export-help-emoji">👉</span> How do I export a WhatsApp chat?</button>
+								<button type="button" class="how-btn" id="export-help-link" aria-expanded="false" aria-controls="export-help"><span id="export-help-emoji">👉</span> <span data-i18n>How do I export a WhatsApp chat?</span></button>
 								<div id="export-help" class="how-export" style="display: none;">
 									<!-- Mobile or PC? The matching animation shows after the choice -->
-									<div class="how-choice" role="group" aria-label="Where are you exporting the chat?">
-										<button type="button" class="how-choice__btn" data-how="mobile" aria-pressed="false">📱 On mobile</button>
-										<button type="button" class="how-choice__btn" data-how="pc" aria-pressed="false">💻 On PC</button>
+									<div class="how-choice" role="group" aria-label="Where are you exporting the chat?" data-i18n-attr="aria-label">
+										<button type="button" class="how-choice__btn" data-how="mobile" aria-pressed="false" data-i18n>📱 On mobile</button>
+										<button type="button" class="how-choice__btn" data-how="pc" aria-pressed="false" data-i18n>💻 On PC</button>
 									</div>
 									<figure class="how-gif" data-how-panel="mobile" style="display: none;">
 										<!-- hidden by js/pwa.js when the app is already installed -->
-										<figcaption id="how-install-note">📲 Install this app first</figcaption>
-										<img src="images/how-export-mobile.gif?v=9" width="360" height="600" loading="lazy" alt="On mobile: open the WhatsApp group, tap the three dots, More, Export chat, With media, then send it to the WhatsApp Maps app." />
+										<figcaption id="how-install-note" data-i18n>📲 Install this app first</figcaption>
+										<img src="images/how-export-mobile.gif?v=9" width="360" height="600" loading="lazy" data-i18n-attr="alt" alt="On mobile: open the WhatsApp group, tap the three dots, More, Export chat, With media, then send it to the WhatsApp Maps app." />
 									</figure>
 									<figure class="how-gif" data-how-panel="pc" style="display: none;">
-										<img src="images/how-export-pc.gif?v=9" width="360" height="600" loading="lazy" alt="On PC: open the WhatsApp group, tap the three dots, More, Export chat, With media, send the ZIP file to yourself, then on your computer tap Import chat and pick the ZIP." />
+										<img src="images/how-export-pc.gif?v=9" width="360" height="600" loading="lazy" data-i18n-attr="alt" alt="On PC: open the WhatsApp group, tap the three dots, More, Export chat, With media, send the ZIP file to yourself, then on your computer tap Import chat and pick the ZIP." />
 									</figure>
 								</div>
 
-								<button type="button" class="how-btn" id="share-help-link" aria-expanded="false" aria-controls="share-help"><span id="share-help-emoji">👉</span> How do people collect data points in WhatsApp?</button>
+								<button type="button" class="how-btn" id="share-help-link" aria-expanded="false" aria-controls="share-help"><span id="share-help-emoji">👉</span> <span data-i18n>How do people collect data points in WhatsApp?</span></button>
 								<div id="share-help" class="how-gifs" style="display: none;">
 									<figure class="how-gif">
-										<img src="images/how-collect-data.gif?v=9" width="360" height="600" loading="lazy" alt="In the group chat, tap the clip, tap Location and send your current location (not live location), then take a photo." />
+										<img src="images/how-collect-data.gif?v=9" width="360" height="600" loading="lazy" data-i18n-attr="alt" alt="In the group chat, tap the clip, tap Location and send your current location (not live location), then take a photo." />
 									</figure>
 								</div>
 
 								<p style="text-align: center; font-size: 0.85rem; color: #4a4a4a; margin-top: 14px;">
-									🔒 WhatsApp Maps cannot see the chats that you import here. 
-									<a href="https://github.com/UCL/wamaps/tree/v3.1" target="_blank" rel="noopener noreferrer">Check the code</a>. <br><br>
-									📖 Read the short article
+									🔒 <span data-i18n>WhatsApp Maps cannot see the chats that you import here.</span>
+									<a href="https://github.com/UCL/wamaps/tree/v3.1" target="_blank" rel="noopener noreferrer" data-i18n>Check the code</a>. <br><br>
+									📖 <span data-i18n>Read the short articles</span>
 									<a href="https://uclexcites.blog/2024/06/26/whatsapp-maps-connecting-users-and-producers-of-ground-information/" target="_blank" rel="noopener noreferrer">WhatsApp Maps? Connecting...</a>
+									<span data-i18n>and</span>
+									<a href="https://www.ucl.ac.uk/social-historical-sciences/news/2024/dec/first-ever-whatsapp-map" target="_blank" rel="noopener noreferrer">Is this the first-ever WhatsApp Map?</a>
 								</p>
 								<p style="text-align: center; font-size: 0.85rem; color: #4a4a4a; margin: 0;">
-									✉️ <a href="#" id="contact-link">Get in touch</a>
+									✉️ <a href="#" id="contact-link" data-i18n>Get in touch</a>
 								</p>
 							</div>
 
-							<p style="text-align: center; font-size: 0.7rem; color: #4a4a4a; margin: 0;">WhatsApp™ is a trademark of Meta. WhatsApp Maps is an independent project.</p>
+							<p style="text-align: center; font-size: 0.7rem; color: #4a4a4a; margin: 0;" data-i18n>WhatsApp™ is a trademark of Meta. WhatsApp Maps is an independent project.</p>
 						</div>
 
 						<!-- "Get in touch" form (sent through Formspree) -->
 						<div id="contact-view" style="display: none;">
-							<p style="text-align: center; margin-top: 0;"><strong>Get in touch</strong></p>
+							<p style="text-align: center; margin-top: 0;"><strong data-i18n>Get in touch</strong></p>
 							<form id="contact-form" class="contact-form" autocomplete="on">
-								<input type="text" name="name" placeholder="Your name" required autocomplete="name" />
-								<input type="email" name="email" placeholder="Your email" required autocomplete="email" />
-								<input type="text" name="organisation" placeholder="Your organisation (optional)" autocomplete="organization" />
-								<textarea name="message" rows="5" placeholder="Your message" required></textarea>
+								<input type="text" name="name" placeholder="Your name" data-i18n-attr="placeholder" required autocomplete="name" />
+								<input type="email" name="email" placeholder="Your email" data-i18n-attr="placeholder" required autocomplete="email" />
+								<input type="text" name="organisation" placeholder="Your organisation (optional)" data-i18n-attr="placeholder" autocomplete="organization" />
+								<textarea name="message" rows="5" placeholder="Your message" data-i18n-attr="placeholder" required></textarea>
 								<input type="text" name="_gotcha" tabindex="-1" autocomplete="off" style="display: none;" />
 								<p id="contact-status" class="contact-status" role="status"></p>
 								<div class="contact-actions">
-									<button type="button" class="btn" id="contact-back">Back</button>
-									<button type="submit" class="btn" id="contact-send">Send message</button>
+									<button type="button" class="btn" id="contact-back"><svg class="ico" aria-hidden="true"><use href="#i-back"/></svg><span data-i18n>Back</span></button>
+									<button type="submit" class="btn" id="contact-send"><svg class="ico" aria-hidden="true"><use href="#i-send"/></svg><span data-i18n>Send message</span></button>
 								</div>
 							</form>
 						</div>
@@ -239,9 +263,9 @@
 		<!-- Share map (the "Map" button): the send button, how private it is, downloads -->
 		<div id="share-view" style="display: none;">
 			<div class="report-toolbar">
-				<span class="report-toolbar__title">Share map</span>
+				<span class="report-toolbar__title" data-i18n>Share map</span>
 				<div class="report-toolbar__actions">
-					<button id="share-view-close" type="button" class="report-toolbar__btn report-toolbar__btn--close" title="Close" aria-label="Close"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+					<button id="share-view-close" type="button" class="report-toolbar__btn report-toolbar__btn--close" title="Close" aria-label="Close" data-i18n-attr="title aria-label"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
 				</div>
 			</div>
 
@@ -249,7 +273,7 @@
 			<label class="names-switch" data-names-switch style="display: none;">
 				<input type="checkbox" class="names-switch__input" role="switch" checked />
 				<span class="names-switch__track" aria-hidden="true"></span>
-				<span class="names-switch__text"><strong>Anonymise group members’ names</strong><span class="names-switch__hint"></span></span>
+				<span class="names-switch__text"><strong data-i18n>Anonymise group members’ names</strong><span class="names-switch__hint"></span></span>
 			</label>
 
 			<section class="report-section">
@@ -258,16 +282,16 @@
 					<li id="share-step-1" class="share-step is-active">
 						<span class="share-step__num" aria-hidden="true">1</span>
 						<div class="share-step__body">
-							<button id="share-generate" type="button" class="report-toolbar__btn report-toolbar__btn--primary share-send">Generate shareable link</button>
+							<button id="share-generate" type="button" class="report-toolbar__btn report-toolbar__btn--primary share-send"><svg class="ico" aria-hidden="true"><use href="#i-link"/></svg><span data-i18n>Generate shareable link</span></button>
 							<div class="share-panel__busy">
 								<!-- Fills up while the map is encrypted and uploaded -->
-								<div id="share-progress" class="share-progress" role="progressbar" aria-label="Encrypting your map" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" style="display: none;"><div id="share-progress-bar" class="share-progress__bar"></div></div>
+								<div id="share-progress" class="share-progress" role="progressbar" aria-label="Encrypting your map" data-i18n-attr="aria-label" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" style="display: none;"><div id="share-progress-bar" class="share-progress__bar"></div></div>
 								<p id="share-view-status" class="share-panel__status" role="status"></p>
 							</div>
 							<!-- The link, once it exists, with a button to copy it -->
 							<div id="share-link" class="share-link" style="display: none;">
 								<span id="share-link-text" class="share-link__text"></span>
-								<button type="button" id="share-link-copy" class="share-link__copy" title="Copy the link" aria-label="Copy the link">
+								<button type="button" id="share-link-copy" class="share-link__copy" title="Copy the link" aria-label="Copy the link" data-i18n-attr="aria-label">
 									<svg class="share-link__icon-copy" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="8.500" y="8.500" width="11" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.500 5.500v-.5a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
 									<svg class="share-link__icon-done" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg>
 								</button>
@@ -277,42 +301,42 @@
 					<li id="share-step-2" class="share-step">
 						<span class="share-step__num" aria-hidden="true">2</span>
 						<div class="share-step__body">
-							<button id="share-send" type="button" class="report-toolbar__btn report-toolbar__btn--primary share-send" disabled>Share map link</button>
+							<button id="share-send" type="button" class="report-toolbar__btn report-toolbar__btn--primary share-send" disabled><svg class="ico" aria-hidden="true"><use href="#i-whatsapp"/></svg><span data-i18n>Share map link</span></button>
 						</div>
 					</li>
 				</ol>
 			</section>
 
 			<section class="report-section share-notes">
-				<h2 class="report-section__title">🔒 End-to-end encrypted</h2>
-				<p>When you generate the link, the map will be encrypted: only the people you share the map link with can view your map. Not even we can view your map and photos.</p>
+				<h2 class="report-section__title" data-i18n>🔒 End-to-end encrypted</h2>
+				<p data-i18n>When you generate the link, the map will be encrypted: only the people you share the map link with can view your map. Not even we can view your map and photos.</p>
 			</section>
 
 			<section class="report-section share-notes">
-				<h2 class="report-section__title">🔒🔒 Need even more privacy?</h2>
-				<p>Download your WhatsApp Map, share it via WhatsApp, and ask the others to open the ZIP file with the WhatsApp Maps app.</p>
+				<h2 class="report-section__title" data-i18n>🔒🔒 Need even more privacy?</h2>
+				<p data-i18n>Download your WhatsApp Map, share it via WhatsApp, and ask the others to open the ZIP file with the WhatsApp Maps app.</p>
 				<div id="share-downloads" class="report-section__buttons">
-					<button type="button" class="report-toolbar__btn" data-format="zip" title="A ZIP file with the GeoJSON and the photos">Download ZIP</button>
-					<button type="button" class="report-toolbar__btn" data-format="geojson" title="The map data, without the photos">Download GeoJSON</button>
-					<button type="button" class="report-toolbar__btn" data-format="csv" title="One row per data point, for spreadsheets">Download CSV</button>
+					<button type="button" class="report-toolbar__btn" data-format="zip" title="A ZIP file with the GeoJSON and the photos" data-i18n-attr="title"><svg class="ico" aria-hidden="true"><use href="#i-download"/></svg><span data-i18n>Download ZIP</span></button>
+					<button type="button" class="report-toolbar__btn" data-format="geojson" title="The map data, without the photos" data-i18n-attr="title"><svg class="ico" aria-hidden="true"><use href="#i-download"/></svg><span data-i18n>Download GeoJSON</span></button>
+					<button type="button" class="report-toolbar__btn" data-format="csv" title="One row per data point, for spreadsheets" data-i18n-attr="title"><svg class="ico" aria-hidden="true"><use href="#i-download"/></svg><span data-i18n>Download CSV</span></button>
 				</div>
 				<p id="share-download-status" class="share-panel__status" role="status"></p>
 			</section>
 
 			<!-- Disclaimer (the same text closes the report view) -->
 			<details class="view-disclaimer">
-				<summary>Disclaimer</summary>
-				<p>We have made every effort to develop an app that converts WhatsApp chats and photos into maps and reports with the highest possible accuracy. However, we cannot accept responsibility for any errors, omissions, or inconsistencies that may occur. Please always make your own judgement about the accuracy of the maps and reports and validate the information using other sources. While we take data privacy and security seriously, we cannot be held responsible for any misuse of data shared via the app. If you encounter any issues or have feedback, please reach out.</p>
+				<summary><svg class="ico" aria-hidden="true"><use href="#i-info"/></svg><span data-i18n>Disclaimer</span></summary>
+				<p data-i18n>We have made every effort to develop an app that converts WhatsApp chats and photos into maps and reports with the highest possible accuracy. However, we cannot accept responsibility for any errors, omissions, or inconsistencies that may occur. Please always make your own judgement about the accuracy of the maps and reports and validate the information using other sources. While we take data privacy and security seriously, we cannot be held responsible for any misuse of data shared via the app. If you encounter any issues or have feedback, please reach out.</p>
 			</details>
-			<p class="view-trademark">WhatsApp™ is a trademark of Meta. WhatsApp Maps is an independent project.</p>
+			<p class="view-trademark" data-i18n>WhatsApp™ is a trademark of Meta. WhatsApp Maps is an independent project.</p>
 		</div>
 
 		<!-- Report: social media carousel, PDF buttons, then the report itself -->
 		<div id="report-view" style="display: none;">
 			<div class="report-toolbar">
-				<span class="report-toolbar__title">Share report</span>
+				<span class="report-toolbar__title" data-i18n>Share report</span>
 				<div class="report-toolbar__actions">
-					<button id="report-close" type="button" class="report-toolbar__btn report-toolbar__btn--close" title="Close" aria-label="Close"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+					<button id="report-close" type="button" class="report-toolbar__btn report-toolbar__btn--close" title="Close" aria-label="Close" data-i18n-attr="title aria-label"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
 				</div>
 			</div>
 
@@ -320,30 +344,30 @@
 			<label class="names-switch" data-names-switch style="display: none;">
 				<input type="checkbox" class="names-switch__input" role="switch" checked />
 				<span class="names-switch__track" aria-hidden="true"></span>
-				<span class="names-switch__text"><strong>Anonymise group members’ names</strong><span class="names-switch__hint"></span></span>
+				<span class="names-switch__text"><strong data-i18n>Anonymise group members’ names</strong><span class="names-switch__hint"></span></span>
 			</label>
 
 			<section class="report-section">
-				<h2 class="report-section__title">Social media format</h2>
+				<h2 class="report-section__title" data-i18n>Social media format</h2>
 				<div id="report-social-slides" class="share-slides"></div>
 				<div class="share-panel__busy">
 					<!-- Fills up while the slides are prepared -->
-					<div id="report-social-progress" class="share-progress" role="progressbar" aria-label="Preparing the slides" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" style="display: none;"><div id="report-social-progress-bar" class="share-progress__bar"></div></div>
+					<div id="report-social-progress" class="share-progress" role="progressbar" aria-label="Preparing the slides" data-i18n-attr="aria-label" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" style="display: none;"><div id="report-social-progress-bar" class="share-progress__bar"></div></div>
 					<p id="report-social-status" class="share-panel__status" role="status"></p>
 				</div>
 				<div id="report-social-buttons" class="report-section__buttons">
-					<button type="button" class="share-btn share-btn--instagram" data-network="instagram" title="Share on Instagram" aria-label="Share on Instagram"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="3.8" y="3.8" width="16.4" height="16.4" rx="4.6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3.9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="16.9" cy="7.1" r="1.25" fill="currentColor"/></svg></button>
-					<button type="button" class="share-btn share-btn--facebook" data-network="facebook" title="Share on Facebook" aria-label="Share on Facebook"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M13.6 21v-7.6h2.6l.4-3h-3V8.500c0-.9.3-1.500 1.600-1.500h1.600V4.300c-.3 0-1.300-.1-2.300-.1-2.300 0-3.800 1.400-3.800 3.900v2.300H8.100v3h2.600V21z" fill="currentColor"/></svg></button>
-					<button type="button" class="share-btn share-btn--tiktok" data-network="tiktok" title="Share on TikTok" aria-label="Share on TikTok"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M16.600 5.800A4.300 4.300 0 0 1 15.500 3h-3.100v12.400a2.600 2.600 0 1 1-2.600-2.600c.3 0 .5 0 .8.100V9.700a5.700 5.700 0 1 0 4.900 5.700V9a7.400 7.400 0 0 0 4.300 1.400V7.300a4.300 4.300 0 0 1-3.200-1.500z" fill="currentColor"/></svg></button>
-					<button type="button" class="share-btn share-btn--linkedin" data-network="linkedin" title="Share on LinkedIn" aria-label="Share on LinkedIn"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6.900 8.900H3.800V20h3.100zM5.400 4a1.800 1.800 0 1 0 0 3.600 1.800 1.800 0 0 0 0-3.600zM20.200 20h-3.100v-5.400c0-1.300 0-3-1.800-3s-2.100 1.400-2.100 2.900V20h-3.100V8.900h3v1.500c.4-.8 1.400-1.700 3-1.700 3.200 0 3.800 2.100 3.800 4.800z" fill="currentColor"/></svg></button>
+					<button type="button" class="share-btn share-btn--instagram" data-network="instagram" title="Share on Instagram" aria-label="Share on Instagram" data-i18n-attr="title aria-label"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="3.8" y="3.8" width="16.4" height="16.4" rx="4.6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3.9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="16.9" cy="7.1" r="1.25" fill="currentColor"/></svg></button>
+					<button type="button" class="share-btn share-btn--facebook" data-network="facebook" title="Share on Facebook" aria-label="Share on Facebook" data-i18n-attr="title aria-label"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M13.6 21v-7.6h2.6l.4-3h-3V8.500c0-.9.3-1.500 1.600-1.500h1.600V4.300c-.3 0-1.300-.1-2.300-.1-2.300 0-3.800 1.400-3.800 3.900v2.300H8.100v3h2.600V21z" fill="currentColor"/></svg></button>
+					<button type="button" class="share-btn share-btn--tiktok" data-network="tiktok" title="Share on TikTok" aria-label="Share on TikTok" data-i18n-attr="title aria-label"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M16.600 5.800A4.300 4.300 0 0 1 15.500 3h-3.100v12.400a2.600 2.600 0 1 1-2.600-2.600c.3 0 .5 0 .8.100V9.700a5.700 5.700 0 1 0 4.900 5.700V9a7.400 7.400 0 0 0 4.300 1.400V7.300a4.300 4.300 0 0 1-3.200-1.500z" fill="currentColor"/></svg></button>
+					<button type="button" class="share-btn share-btn--linkedin" data-network="linkedin" title="Share on LinkedIn" aria-label="Share on LinkedIn" data-i18n-attr="title aria-label"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6.900 8.900H3.800V20h3.100zM5.400 4a1.800 1.800 0 1 0 0 3.600 1.800 1.800 0 0 0 0-3.600zM20.200 20h-3.100v-5.400c0-1.300 0-3-1.800-3s-2.100 1.400-2.100 2.900V20h-3.100V8.900h3v1.500c.4-.8 1.400-1.700 3-1.700 3.200 0 3.800 2.100 3.800 4.800z" fill="currentColor"/></svg></button>
 				</div>
 			</section>
 
 			<section class="report-section">
-				<h2 class="report-section__title">PDF format</h2>
+				<h2 class="report-section__title" data-i18n>PDF format</h2>
 				<div class="report-section__buttons">
-					<button type="button" class="share-btn share-btn--whatsapp" id="report-share-whatsapp" disabled title="Share the PDF on WhatsApp" aria-label="Share the PDF on WhatsApp"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3.2a8.8 8.8 0 0 0-7.6 13.2L3.2 20.8l4.5-1.2A8.8 8.8 0 1 0 12 3.2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.3 7.6c-.5.3-1 1-.9 1.9.2 1.500 1.200 3 2.500 4.200 1.300 1.200 2.800 1.900 4 1.900.8 0 1.500-.6 1.700-1.200l.1-.7-2-1-.9 1c-1.200-.5-2.300-1.600-2.900-2.800l.9-.9-.9-2.100z" fill="currentColor"/></svg></button>
-					<button id="report-download-pdf" type="button" class="report-toolbar__btn" disabled>Download PDF</button>
+					<button type="button" class="share-btn share-btn--whatsapp" id="report-share-whatsapp" disabled title="Share the PDF on WhatsApp" aria-label="Share the PDF on WhatsApp" data-i18n-attr="title aria-label"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3.2a8.8 8.8 0 0 0-7.6 13.2L3.2 20.8l4.5-1.2A8.8 8.8 0 1 0 12 3.2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.3 7.6c-.5.3-1 1-.9 1.9.2 1.500 1.200 3 2.500 4.200 1.300 1.200 2.800 1.900 4 1.900.8 0 1.500-.6 1.700-1.200l.1-.7-2-1-.9 1c-1.200-.5-2.300-1.600-2.900-2.800l.9-.9-.9-2.100z" fill="currentColor"/></svg></button>
+					<button id="report-download-pdf" type="button" class="report-toolbar__btn" disabled><svg class="ico" aria-hidden="true"><use href="#i-download"/></svg><span data-i18n>Download PDF</span></button>
 				</div>
 				<div class="share-panel__progress">
 					<!-- shown while the PDF is prepared -->
@@ -356,43 +380,56 @@
 
 			<!-- Disclaimer (the same text closes the "Share map" view); not part of the PDF -->
 			<details class="view-disclaimer">
-				<summary>Disclaimer</summary>
-				<p>We have made every effort to develop an app that converts WhatsApp chats and photos into maps and reports with the highest possible accuracy. However, we cannot accept responsibility for any errors, omissions, or inconsistencies that may occur. Please always make your own judgement about the accuracy of the maps and reports and validate the information using other sources. While we take data privacy and security seriously, we cannot be held responsible for any misuse of data shared via the app. If you encounter any issues or have feedback, please reach out.</p>
+				<summary><svg class="ico" aria-hidden="true"><use href="#i-info"/></svg><span data-i18n>Disclaimer</span></summary>
+				<p data-i18n>We have made every effort to develop an app that converts WhatsApp chats and photos into maps and reports with the highest possible accuracy. However, we cannot accept responsibility for any errors, omissions, or inconsistencies that may occur. Please always make your own judgement about the accuracy of the maps and reports and validate the information using other sources. While we take data privacy and security seriously, we cannot be held responsible for any misuse of data shared via the app. If you encounter any issues or have feedback, please reach out.</p>
 			</details>
-			<p class="view-trademark">WhatsApp™ is a trademark of Meta. WhatsApp Maps is an independent project.</p>
+			<p class="view-trademark" data-i18n>WhatsApp™ is a trademark of Meta. WhatsApp Maps is an independent project.</p>
+		</div>
+
+		<!-- "Share" (bottom bar, once there is a map): what to share. "Report" opens the report view, "Map" the "Share map" view -->
+		<div id="share-modal" class="key-modal" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="share-modal-title">
+			<div class="key-modal__box share-choice">
+				<button type="button" id="share-modal-close" class="share-choice__close" title="Close" aria-label="Close" data-i18n-attr="title aria-label"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button>
+				<p id="share-modal-title" class="key-modal__title" data-i18n>Share</p>
+				<div class="share-choice__buttons">
+					<button id="open-report" type="button" class="btn"><svg class="ico" aria-hidden="true"><use href="#i-report"/></svg><span data-i18n>Report</span></button>
+					<button id="open-data" type="button" class="btn"><svg class="ico" aria-hidden="true"><use href="#i-map"/></svg><span data-i18n>Map</span></button>
+				</div>
+			</div>
 		</div>
 
 		<!-- Opened from a private map link without its key (the part after "#" was lost): asks for it (js/private.js) -->
 		<div id="key-modal" class="key-modal" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="key-modal-title">
 			<form id="key-form" class="key-modal__box">
-				<p id="key-modal-title" class="key-modal__title">🔒 This map is private</p>
-				<p>This link is missing its key. Paste the full link, or the whole WhatsApp message it came in: only the key is used, and it never leaves this device.</p>
-				<textarea id="key-input" rows="4" placeholder="Paste the link or the message here" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="The message or the key"></textarea>
+				<p id="key-modal-title" class="key-modal__title" data-i18n>🔒 This map is private</p>
+				<p data-i18n>This link is missing its key. Paste the full link, or the whole WhatsApp message it came in: only the key is used, and it never leaves this device.</p>
+				<textarea id="key-input" rows="4" placeholder="Paste the link or the message here" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="The message or the key" data-i18n-attr="placeholder aria-label"></textarea>
 				<p id="key-status" class="key-modal__status" role="status"></p>
 				<div class="key-modal__actions">
-					<button type="button" class="btn" id="key-paste" style="display: none;">Paste</button>
-					<button type="submit" class="btn" id="key-open">Open map</button>
+					<button type="button" class="btn" id="key-paste" style="display: none;"><svg class="ico" aria-hidden="true"><use href="#i-paste"/></svg><span data-i18n>Paste</span></button>
+					<button type="submit" class="btn" id="key-open"><svg class="ico" aria-hidden="true"><use href="#i-open"/></svg><span data-i18n>Open map</span></button>
 				</div>
-				<button type="button" class="key-modal__cancel" id="key-cancel">Not now</button>
+				<button type="button" class="key-modal__cancel" id="key-cancel"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg><span data-i18n>Not now</span></button>
 			</form>
 		</div>
 
 		<!-- "Your map is loading" message -->
 		<div id="loadingMessage" class="loading-message" style="background-color: #25D365; color: white; padding: 1rem; text-align: center; display: none; flex-direction: column; align-items: center; gap: 0.5rem; position: fixed; top: 20%; left: 50%; transform: translate(-50%, -50%); z-index: 10001; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.3);">
-			<img src="images/checkingPw.gif" alt="Your map is loading" style="width: 40px; height: 40px;" />
+			<img src="images/checkingPw.gif" alt="Your map is loading" data-i18n-attr="alt" style="width: 40px; height: 40px;" />
 		</div>
 	</div>
 
 	<!-- The ?v= number makes browsers fetch all files of one release together.
 	     Change it (here and on the stylesheet link) whenever a file changes. -->
-	<script src="js/config.js?v=2026120349"></script>
-	<script src="js/utils.js?v=2026120349"></script>
-	<script src="js/import_whatsapp.js?v=2026120349"></script>
-	<script src="js/map.js?v=2026120349"></script>
-	<script src="js/report.js?v=2026120349"></script>
-	<script src="js/share.js?v=2026120349"></script>
-	<script src="js/private.js?v=2026120349"></script>
-	<script src="js/pwa.js?v=2026120349"></script>
-	<script src="js/app.js?v=2026120349"></script>
+	<script src="js/config.js?v=2026120357"></script>
+	<script src="js/i18n.js?v=2026120357"></script>
+	<script src="js/utils.js?v=2026120357"></script>
+	<script src="js/import_whatsapp.js?v=2026120357"></script>
+	<script src="js/map.js?v=2026120357"></script>
+	<script src="js/report.js?v=2026120357"></script>
+	<script src="js/share.js?v=2026120357"></script>
+	<script src="js/private.js?v=2026120357"></script>
+	<script src="js/pwa.js?v=2026120357"></script>
+	<script src="js/app.js?v=2026120357"></script>
 </body>
 </html>

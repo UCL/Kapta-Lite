@@ -315,6 +315,7 @@ const processMsgMatches = (messageMatches, imgFileRegex) => {
 			message.location = {
 				lat: parseFloat(location[1]),
 				long: parseFloat(location[2]),
+				type: locationTypeOf(location[1], location[2]),
 			};
 		}
 		let imgFileMatches = [...message.content.matchAll(imgFileRegex)];
@@ -329,6 +330,18 @@ const processMsgMatches = (messageMatches, imgFileRegex) => {
 		messages.push(message);
 	});
 	return [messages, senders];
+};
+
+// "location" (the sender's own position) or "pin" (a point the sender chose by
+// moving the pin on the map). The chat does not say which; the number of
+// decimals does. A position from the phone has 7 decimals at most (Android
+// stores it in ten-millionths of a degree). A pin moved on the map is worked
+// out from the screen and comes with 14 to 17 decimals. A rule of thumb, not
+// proof: some iPhones write a real position with many decimals too.
+const PIN_DECIMALS = 9; // this many decimals or more: a map pin
+const locationTypeOf = (latText, longText) => {
+	const decimals = (text) => (text.split(".")[1] || "").length;
+	return Math.max(decimals(latText), decimals(longText)) >= PIN_DECIMALS ? "pin" : "location";
 };
 
 // Regex to match google maps location and capture lat (group 1) and long (group 2)
@@ -472,6 +485,7 @@ const processText = async (text, zipInput = null) => {
                 datetime: message.datetime,
                 // markerColour: senders[message.sender],
                 imgFilenames: [],
+                locationType: message.location ? message.location.type : "location", // "location" or "pin" (locationTypeOf)
 				altitude:"not recorded", // Default value for altitude
                 gpsImgDirection: location.gpsImgDirection ? String(location.gpsImgDirection) : "not recorded"
             },

@@ -166,6 +166,16 @@ const WhatsAppMarkerIcon = L.divIcon({
 	iconAnchor: [15, 30],
 });
 
+// A point the sender placed by moving the pin on the map (properties.locationType
+// "pin", set by import_whatsapp.js): a yellow marker and a yellow popup
+const MapPinMarkerIcon = L.divIcon({
+	html: '<span class="map-pin-marker"></span>',
+	className: "whatsapp-marker-icon whatsapp-marker-icon--pin",
+	iconSize: [30, 30],
+	iconAnchor: [15, 30],
+});
+const isMapPin = (feature) => feature.properties && feature.properties.locationType === "pin";
+
 function getFriendlyDatetime(datetime) {
 	// Convert the datetime string into a more readable form
 	return datetime.split("T").join(" ").replaceAll("-", "/");
@@ -204,6 +214,14 @@ function el(tag, className, text) {
 	return node;
 }
 
+// A button with an icon of index.html's set (#i-<icon>) before its text
+function iconButton(className, icon, text) {
+	const button = el("button", className);
+	button.innerHTML = `<svg class="ico" aria-hidden="true"><use href="#i-${icon}"/></svg>`;
+	button.appendChild(el("span", null, text));
+	return button;
+}
+
 function setDataChangedHandler(fn) {
 	onDataChanged = fn;
 }
@@ -214,12 +232,12 @@ function showErrorPopup(message) {
 	const h2 = el("h2", "error-popup");
 	const span = document.createElement("span");
 	span.style.fontSize = "1rem";
-	span.textContent = "No data to display or parsing error. ";
+	span.textContent = t("No data to display or parsing error. ");
 	const a = document.createElement("a");
 	a.href = "https://form.typeform.com/to/jnnU3B1I";
 	a.target = "_blank";
 	a.rel = "noopener noreferrer";
-	a.textContent = "Contact us";
+	a.textContent = t("Contact us");
 	a.style.cssText =
 		"display:inline-block;margin-top:1rem;margin-left:0.5rem;padding:0.4rem 0.75rem;background-color:white;color:black;border:black 1px solid;border-radius:8px;text-decoration:none;font-weight:bold;font-size:1rem;font-family:Ubuntu, sans-serif;cursor:pointer";
 	h2.append(span, a);
@@ -261,10 +279,11 @@ function renderData(dataset, fitBounds = true) {
 
 		bounds.push([latlng.lat, latlng.lng]);
 
-		const marker = L.marker(latlng, { icon: WhatsAppMarkerIcon });
+		const pin = isMapPin(feature);
+		const marker = L.marker(latlng, { icon: pin ? MapPinMarkerIcon : WhatsAppMarkerIcon });
 		marker.bindPopup(
 			() => buildPopup(feature, latlng, imgZip, marker),
-			{ offset: L.point(2, -15), maxWidth: 250, maxHeight: 400 }
+			{ offset: L.point(2, -15), maxWidth: 250, maxHeight: 400, className: pin ? "map-pin-popup" : "" }
 		);
 		marker.on("click", () => handleMarkerClick(feature, imgZip, marker));
 		marker.addTo(dataLayer);
@@ -307,6 +326,12 @@ function buildPopup(feature, latlng, imgZip, marker) {
 	const imgFilenames = feature.properties.imgFilenames;
 
 	const wrapper = document.createElement("div");
+	/* ---------- map pin: say so at the top ---------- */
+	if (isMapPin(feature)) {
+		const notice = el("div", "map-pin-notice");
+		notice.append(el("strong", null, t("📍 Map pin")), el("span", null, t("The sender moved the pin on the map by hand: this is a chosen place, not their own location.")));
+		wrapper.appendChild(notice);
+	}
 	const body = el("div", "map-popup-body");
 	wrapper.appendChild(body);
 
@@ -329,7 +354,7 @@ function buildPopup(feature, latlng, imgZip, marker) {
 			if (!featureImages[filename]) return;
 			const img = document.createElement("img");
 			img.src = featureImages[filename];
-			img.alt = `Feature image ${index + 1}`;
+			img.alt = t("Feature image {n}", { n: index + 1 });
 			img.style.display = index > 0 ? "none" : "block";
 			attachImageDownloadHandlers(img, filename);
 			imagesWrap.appendChild(img);
@@ -354,7 +379,7 @@ function buildPopup(feature, latlng, imgZip, marker) {
 		observations.split("\n").forEach((o) => text.appendChild(el("p", null, o)));
 		const btnWrap = el("div", "popup-edit-button-container");
 		const editBtn = el("button", "popup-edit-btn");
-		editBtn.title = "Edit observation";
+		editBtn.title = t("Edit observation");
 		editBtn.innerHTML = ICONS.edit;
 		editBtn.addEventListener("click", (e) => {
 			e.stopPropagation();
@@ -370,7 +395,7 @@ function buildPopup(feature, latlng, imgZip, marker) {
 		const textarea = el("textarea", "popup-edit-textarea");
 		textarea.value = observations;
 		const actions = el("div", "popup-edit-actions");
-		const save = el("button", "popup-save-btn", "Save");
+		const save = iconButton("popup-save-btn", "check", t("Save"));
 		save.addEventListener("click", (e) => {
 			e.stopPropagation();
 			observations = textarea.value;
@@ -378,7 +403,7 @@ function buildPopup(feature, latlng, imgZip, marker) {
 			if (onDataChanged) onDataChanged(currentData);
 			renderDisplay();
 		});
-		const cancel = el("button", "popup-cancel-btn", "Cancel");
+		const cancel = iconButton("popup-cancel-btn", "x", t("Cancel"));
 		cancel.addEventListener("click", (e) => {
 			e.stopPropagation();
 			renderDisplay();
@@ -393,25 +418,25 @@ function buildPopup(feature, latlng, imgZip, marker) {
 	const footer = el("div", "map-popup-footer");
 	const dir = feature.properties.gpsImgDirection;
 	footer.append(
-		`Date: ${getFriendlyDatetime(feature.properties.datetime)}`,
+		t("Date: {date}", { date: getFriendlyDatetime(feature.properties.datetime) }),
 		document.createElement("br"),
-		`Observer: ${feature.properties.observer}`,
+		t("Observer: {name}", { name: feature.properties.observer }),
 		document.createElement("br"),
-		el("strong", null, "Coordinates:"),
+		el("strong", null, t("Coordinates:")),
 		document.createElement("br"),
 		`lat ${latlng.lat}`,
 		document.createElement("br"),
 		`lng ${latlng.lng}`,
 		document.createElement("br"),
-		el("strong", null, "Direction:"),
-		` ${dir ? `${dir}°` : "not recorded"}`
+		el("strong", null, t("Direction:")),
+		` ${dir && dir !== "not recorded" ? `${dir}°` : t("not recorded")}` // a chat without it stores the words "not recorded"
 	);
 	const delWrap = el("div", "popup-bottom-delete-container");
-	const delBtn = el("button", "popup-bottom-delete-btn", "Delete");
-	delBtn.title = "Delete this point";
+	const delBtn = iconButton("popup-bottom-delete-btn", "trash", t("Delete"));
+	delBtn.title = t("Delete this point");
 	delBtn.addEventListener("click", (e) => {
 		e.stopPropagation();
-		if (window.confirm("Are you sure you want to delete this point?")) {
+		if (window.confirm(t("Are you sure you want to delete this point?"))) {
 			currentData.data.features = currentData.data.features.filter(
 				(f) =>
 					!(

@@ -36,7 +36,7 @@
 	 * Canvas helpers
 	 * ---------------------------------------------------------------- */
 	const setFont = (ctx, size, weight = 400) => (ctx.font = `${weight} ${Math.round(size)}px ${FONT}`);
-	const plural = (n, word) => `${n.toLocaleString("en")} ${word}${n === 1 ? "" : "s"}`;
+	const plural = I18N.count; // "3 photos", in the app's language (js/i18n.js)
 
 	function roundRect(ctx, x, y, w, h, r) {
 		r = Math.min(r, w / 2, h / 2);
@@ -198,7 +198,7 @@
 		const { ctx } = f;
 		setFont(ctx, 28, 700);
 		ctx.fillStyle = GREEN;
-		ctx.fillText("A MAP MADE FROM A WHATSAPP CHAT", f.x, f.y);
+		ctx.fillText(t("A MAP MADE FROM A WHATSAPP CHAT"), f.x, f.y);
 		f.y += 50;
 
 		const title = fitText(ctx, d.name, f.w, { size: 92, min: 56, maxLines: 3 });
@@ -223,14 +223,14 @@
 	function statsSlide(f, d) {
 		const { ctx } = f;
 		const s = d.stats;
-		heading(f, "In numbers");
+		heading(f, t("In numbers"));
 		const tiles = [
-			[s.total.toLocaleString("en"), s.total === 1 ? "Data point" : "Data points"],
-			[s.observers.size.toLocaleString("en"), s.observers.size === 1 ? "Observer" : "Observers"],
-			[s.photos.toLocaleString("en"), s.photos === 1 ? "Photo" : "Photos"],
-			[s.days.size.toLocaleString("en"), s.days.size === 1 ? "Active day" : "Active days"],
-			[s.total > 1 ? R.fmtKm(s.spanKm) : "—", "Area span"],
-			[s.days.size > 0 ? (s.dates.length / s.days.size).toFixed(1) : "—", "Points per active day"],
+			[I18N.num(s.total), t(s.total === 1 ? "Data point" : "Data points")],
+			[I18N.num(s.observers.size), t(s.observers.size === 1 ? "Observer" : "Observers")],
+			[I18N.num(s.photos), t(s.photos === 1 ? "Photo" : "Photos")],
+			[I18N.num(s.days.size), t(s.days.size === 1 ? "Active day" : "Active days")],
+			[s.total > 1 ? R.fmtKm(s.spanKm) : "—", t("Area span")],
+			[s.days.size > 0 ? I18N.num(s.dates.length / s.days.size, 1) : "—", t("Points per active day")],
 		];
 		const gap = 24;
 		const tw = (f.w - gap) / 2;
@@ -255,10 +255,10 @@
 		const { ctx } = f;
 		const s = d.stats;
 		const timeline = d.timeline;
-		heading(f, "When it happened");
+		heading(f, t("When it happened"));
 		setFont(ctx, 32, 400);
 		ctx.fillStyle = MUTED;
-		ctx.fillText(`${periodText(s)} · points per ${timeline.unit}`, f.x, f.y);
+		ctx.fillText(`${periodText(s)} · ${t(`points per ${timeline.unit}`)}`, f.x, f.y);
 		f.y += 70;
 
 		// facts under the chart
@@ -266,8 +266,8 @@
 		if (s.days.size > 1) {
 			const [key, count] = R.topEntries(s.days, 1)[0];
 			const [y, m, day] = key.split("-").map(Number);
-			facts.push(["Busiest day", `${R.fmtDate(new Date(y, m - 1, day))} · ${plural(count, "point")}`]);
-			facts.push(["Most active", `${R.WEEKDAYS_LONG[s.weekdays.indexOf(Math.max(...s.weekdays))]}, around ${R.pad(s.hours.indexOf(Math.max(...s.hours)))}:00`]);
+			facts.push([t("Busiest day"), `${R.fmtDate(new Date(y, m - 1, day))} · ${plural(count, "point")}`]);
+			facts.push([t("Most active"), t("{weekday}, around {hour}:00", { weekday: R.weekdaysLong()[s.weekdays.indexOf(Math.max(...s.weekdays))], hour: R.pad(s.hours.indexOf(Math.max(...s.hours))) })]);
 		}
 		const factsH = facts.length * 104;
 		let fy = f.bottom - factsH + 24;
@@ -304,7 +304,7 @@
 		ctx.fillStyle = INK;
 		ctx.textAlign = "center";
 		const peakX = Math.max(f.x + 30, Math.min(f.x + f.w - 30, f.x + peak * slot + slot / 2));
-		ctx.fillText(max.toLocaleString("en"), peakX, chartTop - 44);
+		ctx.fillText(I18N.num(max), peakX, chartTop - 44);
 		setFont(ctx, 26, 400);
 		ctx.fillStyle = MUTED;
 		ctx.textAlign = "left";
@@ -318,7 +318,7 @@
 
 	function wordsSlide(f, d) {
 		const { ctx } = f;
-		heading(f, "What people wrote");
+		heading(f, t("What people wrote"));
 		const emojis = d.emojis;
 		const emojiH = emojis.length > 0 ? 150 : 0;
 		const words = d.words;
@@ -338,7 +338,7 @@
 			setFont(ctx, 30, 700);
 			ctx.fillStyle = MUTED;
 			ctx.textAlign = "right";
-			ctx.fillText(count.toLocaleString("en"), f.x + f.w, y + (rowH - 30) / 2);
+			ctx.fillText(I18N.num(count), f.x + f.w, y + (rowH - 30) / 2);
 			ctx.textAlign = "left";
 		});
 		if (emojis.length > 0) {
@@ -413,9 +413,9 @@
 		const mid = (f.y + f.bottom) / 2;
 		drawPin(ctx, W / 2, mid - 330, 70);
 		ctx.textAlign = "center";
-		const t = fitText(ctx, "Private community maps", f.w, { size: 84, min: 60, maxLines: 3 });
+		const tagline = fitText(ctx, t("Private community maps"), f.w, { size: 84, min: 60, maxLines: 3 });
 		ctx.fillStyle = INK;
-		let y = drawLines(ctx, t.lines, W / 2, mid - 130, t.lineH) + 40;
+		let y = drawLines(ctx, tagline.lines, W / 2, mid - 130, tagline.lineH) + 40;
 
 		setFont(ctx, 44, 700);
 		const pillW = ctx.measureText(APP_URL).width + 90;
@@ -428,7 +428,7 @@
 
 		setFont(ctx, 30, 400);
 		ctx.fillStyle = MUTED;
-		drawLines(ctx, wrap(ctx, "Free and open-source. Your chat is processed in your browser.", f.w), W / 2, y, 42);
+		drawLines(ctx, wrap(ctx, t("Free and open-source. Your chat is processed in your browser."), f.w), W / 2, y, 42);
 		ctx.textAlign = "left";
 	}
 
@@ -498,7 +498,7 @@
 	// onProgress(fraction 0..1): the slides are the first 90%, turning them into files the rest
 	async function buildAssets(network, d, onProgress = () => {}) {
 		const net = NETWORKS[network];
-		const n = (count) => `${count} ${count === 1 ? "slide" : "slides"}`;
+		const n = (count) => plural(count, "slide");
 
 		const canvases = await buildReportSlides(d, net.slide, (fraction) => onProgress(0.9 * fraction));
 		if (network === "linkedin") {
@@ -508,7 +508,7 @@
 			return {
 				files: [pdf],
 				previews: canvases,
-				tip: `LinkedIn turns a PDF into a swipeable carousel. Download this PDF (${n(canvases.length)}), start a post, choose “Add a document” and upload it.`,
+				tip: t("LinkedIn turns a PDF into a swipeable carousel. Download this PDF ({slides}), start a post, choose “Add a document” and upload it.", { slides: n(canvases.length) }),
 			};
 		}
 		const files = [];
@@ -517,9 +517,9 @@
 			onProgress(0.9 + (0.1 * (i + 1)) / canvases.length);
 		}
 		const tips = {
-			instagram: `A carousel of ${n(files.length)} (4:5). On a phone, tap Share and pick Instagram; or download the images and add them to a new post in this order.`,
-			facebook: `${files.length} square images for a Facebook post. Share them, or download them and add them to a new post in this order.`,
-			tiktok: `${n(files.length)} in vertical format (9:16) for a TikTok photo post: upload them in this order, then pick a sound. They also work as Instagram or WhatsApp stories.`,
+			instagram: t("A carousel of {slides} (4:5). On a phone, tap Share and pick Instagram; or download the images and add them to a new post in this order.", { slides: n(files.length) }),
+			facebook: t("{count} square images for a Facebook post. Share them, or download them and add them to a new post in this order.", { count: files.length }),
+			tiktok: t("{slides} in vertical format (9:16) for a TikTok photo post: upload them in this order, then pick a sound. They also work as Instagram or WhatsApp stories.", { slides: n(files.length) }),
 		};
 		return { files, previews: canvases, tip: tips[network], zipName: exportFilename(`${network}_carousel`, "zip") };
 	}
@@ -540,7 +540,7 @@
 		canvases.forEach((canvas, i) => {
 			const figure = el("figure", "share-slide");
 			const img = document.createElement("img");
-			img.alt = `Slide ${i + 1}`;
+			img.alt = t("Slide {n}", { n: i + 1 });
 			canvas.toBlob((blob) => {
 				if (!blob) return;
 				const url = URL.createObjectURL(blob);
@@ -590,7 +590,7 @@
 		if (!busy) return;
 		socialProgressBar.style.width = `${percent}%`;
 		socialProgress.setAttribute("aria-valuenow", String(percent));
-		socialStatus.textContent = `Preparing the slides… ${percent}%`;
+		socialStatus.textContent = t("Preparing the slides… {percent}%", { percent });
 	};
 	const socialButtons = $("report-social-buttons");
 	let socialToken = 0;
@@ -630,14 +630,14 @@
 			if (my !== socialToken || result !== "downloaded") return;
 			socialStatus.textContent =
 				network === "linkedin"
-					? "PDF downloaded. In LinkedIn, start a post and add it as a document."
-					: `${assets.files.length} images downloaded as a ZIP. Add them to a new ${NETWORKS[network].label} post in order.`;
+					? t("PDF downloaded. In LinkedIn, start a post and add it as a document.")
+					: t("{count} images downloaded as a ZIP. Add them to a new {network} post in order.", { count: assets.files.length, network: NETWORKS[network].label });
 		} catch (err) {
 			console.error("Error preparing slides:", err);
 			delete socialCache[network];
 			if (my !== socialToken) return;
 			setSocialProgress(null);
-			socialStatus.textContent = "Sorry, the slides could not be prepared. Please try again.";
+			socialStatus.textContent = t("Sorry, the slides could not be prepared. Please try again.");
 		}
 	}
 

@@ -76,7 +76,7 @@ function initPwa(loadFile) {
 		history.replaceState({}, document.title, location.pathname);
 		takeSharedFiles().then((files) => {
 			if (files.length) open(files);
-			else alert("The shared file could not be read. Please use \"Import chat\" instead.");
+			else alert(t("The shared file could not be read. Please use \"Import chat\" instead."));
 		});
 	}
 

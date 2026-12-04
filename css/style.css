@@ -1715,7 +1715,7 @@ body {
 .leaflet-bottom.leaflet-right { position: fixed; bottom: -8px; right: 5px; height: 24px; pointer-events: auto; }
 
 
-/* ===== Bottom bar once a chat has become a map: Create | Report | Data ===== */
+/* ===== Bottom bar once a chat has become a map: round "+" (Create) | Share ===== */
 #map-actions-container .map-actions__buttons.has-map {
     left: 0;
     gap: 0.6rem;
@@ -1724,18 +1724,17 @@ body {
 }
 
 /* two ids so this wins over the "#map #create" pill rule above */
-#map-actions-container .map-actions__buttons.has-map > #open-report,
-#map-actions-container .map-actions__buttons.has-map > #open-data,
+#map-actions-container .map-actions__buttons.has-map > #open-share,
 #map-actions-container .map-actions__buttons.has-map > #create {
     position: static;
     top: auto;
     bottom: auto;
-    width: 8.5rem;
-    max-width: calc(33.3vw - 0.9rem);
+    width: auto;
+    min-width: 8.5rem;
+    max-width: calc(100vw - 6.5rem);
     height: 3.5rem;
     min-height: 3.5rem;
-    min-width: 0;
-    padding: 0.4rem 0.8rem;
+    padding: 0.4rem 1.4rem;
     margin: 0;
     border-radius: 1.75rem;
     box-sizing: border-box;
@@ -1749,10 +1748,9 @@ body {
     line-height: 1.15;
 }
 
-/* Icon next to the label: plus on "Create WhatsApp Map", share on "Report" / "Data" */
+/* Icon next to the label: plus on "Create", share on "Share" */
 #map-actions-container #create,
-#map-actions-container #open-report,
-#map-actions-container #open-data {
+#map-actions-container #open-share {
     flex-direction: row;
     gap: 0.5rem;
 }
@@ -1762,17 +1760,10 @@ body {
     color: #3a3a3a;
 }
 
-#map-actions-container .map-actions__buttons.has-map > #create .create-plus-icon {
-    display: none;
-}
-
-/* With a map, "Create" is a round back-arrow button */
-.create-back-icon {
-    display: none;
-}
-
+/* With a map, "Create" is a round "+" button */
 #map-actions-container .map-actions__buttons.has-map > #create {
     width: 3.5rem;
+    min-width: 0;
     max-width: none;
     padding: 0;
     border-radius: 50%;
@@ -1781,11 +1772,6 @@ body {
 
 #map-actions-container .map-actions__buttons.has-map > #create .map-action-label {
     display: none;
-}
-
-#map-actions-container .map-actions__buttons.has-map > #create .create-back-icon {
-    display: block;
-    color: #3a3a3a;
 }
 
 /* Row shown after "Report" / "Data": back, download and the social networks */
@@ -3172,4 +3158,212 @@ body {
 #share-downloads .report-toolbar__btn,
 #report-download-pdf {
     border: 2px solid var(--wa-green);
+}
+
+
+/* ===== Icons of the buttons (the set at the top of index.html) ===== */
+.ico {
+    width: 1.2em;
+    height: 1.2em;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.map-action-btn .ico {
+    width: 1.5rem;
+    height: 1.5rem;
+    stroke-width: 2.6;
+}
+
+/* icon and text side by side, centred */
+#sharing-modal .option-button-container .btn,
+#sharing-modal .contact-actions .btn,
+.key-modal .btn,
+.report-toolbar__btn {
+    display: inline-flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+.key-modal .btn {
+    cursor: pointer;
+    font-family: Ubuntu, Helvetica, Arial, sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #000;
+}
+
+.key-modal__cancel,
+.view-disclaimer summary,
+.popup-save-btn,
+.popup-cancel-btn,
+.popup-bottom-delete-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+}
+
+/* three downloads next to each other also fit a phone */
+#share-downloads .report-toolbar__btn {
+    padding: 0 0.7rem;
+    gap: 0.35rem;
+}
+
+/* ===== Language button, left of the basemap button ===== */
+#map #lang-toggle {
+    right: 3.3rem;
+    top: 0.8rem;
+    z-index: 1000;
+    width: 2rem;
+    height: 2rem;
+    padding: 0.4rem;
+    border: none;
+    border-radius: 50%;
+    background-color: #b9f0c8;
+    color: #3a3a3a;
+    cursor: pointer;
+}
+
+#map #lang-toggle:active {
+    background-color: rgb(184, 184, 185);
+}
+
+#map #lang-toggle .ico {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+/* ===== "Share" window: Report or Map ===== */
+.share-choice {
+    position: relative;
+    max-width: 320px;
+    padding-top: 1.4rem;
+}
+
+.share-choice__close {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: 0.6rem;
+    background-color: #3a3a3a;
+    color: #ffffff;
+    cursor: pointer;
+}
+
+.share-choice__close:hover {
+    background-color: #555555;
+}
+
+.share-choice__buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    margin-top: 0.3rem;
+}
+
+.share-choice__buttons .btn {
+    width: 100%;
+    height: 48px;
+    font-size: 1.05rem;
+}
+
+#map-actions-container .map-action-btn .map-action-label {
+    color: #3a3a3a;
+}
+
+
+/* ===== Map pins: points the sender placed by hand on the map (js/import_whatsapp.js) ===== */
+.map-pin-marker {
+    display: block;
+    width: 22px;
+    height: 22px;
+    margin: 6px 0 0 4px;
+    box-sizing: border-box;
+    border: 2px solid #1d1d1d;
+    border-radius: 50%;
+    background-color: #ffd60a;
+}
+
+.map-pin-popup .leaflet-popup-content-wrapper,
+.map-pin-popup .leaflet-popup-tip {
+    background-color: #ffd60a !important;
+}
+
+.map-pin-notice {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-bottom: 8px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.3);
+    font-size: 12px;
+    line-height: 1.3;
+}
+
+.map-pin-notice strong {
+    font-size: 14px;
+}
+
+
+/* ===== Language menu, under the globe button ===== */
+.lang-menu {
+    position: absolute;
+    top: 3.2rem;
+    right: 0.8rem;
+    z-index: 1002;
+    display: flex;
+    flex-direction: column;
+    min-width: 9rem;
+    padding: 0.3rem;
+    border-radius: 0.8rem;
+    background-color: #2d2c2c;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+}
+
+.lang-menu[hidden] {
+    display: none;
+}
+
+.lang-menu button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.8rem;
+    padding: 0.55rem 0.7rem;
+    border: none;
+    border-radius: 0.55rem;
+    background: none;
+    color: #f0f0f0;
+    font-family: Ubuntu, Helvetica, Arial, sans-serif;
+    font-size: 0.95rem;
+    text-align: left;
+    cursor: pointer;
+}
+
+.lang-menu button:hover {
+    background-color: #454444;
+}
+
+.lang-menu button[aria-checked="true"] {
+    color: var(--wa-green);
+    font-weight: 700;
+}
+
+.lang-menu button[aria-checked="true"]::after {
+    content: "✓";
 }

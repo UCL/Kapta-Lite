@@ -10,7 +10,7 @@
 //
 // Bump VERSION to throw away the old caches.
 
-const VERSION = "v4";
+const VERSION = "v5";
 const APP_CACHE = `wamaps-app-${VERSION}`;
 const CDN_CACHE = `wamaps-cdn-${VERSION}`;
 const TILE_CACHE = `wamaps-tiles-${VERSION}`;
@@ -23,6 +23,7 @@ const APP_FILES = [
 	"./css/style.css",
 	"./js/boot.js",
 	"./js/config.js",
+	"./js/i18n.js",
 	"./js/utils.js",
 	"./js/import_whatsapp.js",
 	"./js/map.js",

@@ -15,6 +15,8 @@
 	const createBtn = $("create");
 	const reportBtn = $("open-report");
 	const dataBtn = $("open-data");
+	const shareBtn = $("open-share");
+	const shareModal = $("share-modal");
 	const actionButtonsEl = createBtn.parentElement;
 	const sharingModal = $("sharing-modal");
 	const modalClose = $("create-modal-close");
@@ -47,7 +49,7 @@
 		const isChrome = /Chrome/.test(ua) && !/Edg|OPR|Brave|SamsungBrowser|UCBrowser|CriOS/.test(ua);
 		const isEdge = /Edg/.test(ua);
 		if (isMobile && !(isChrome || isEdge)) {
-			alert("WAMaps works best on Chrome or Edge browsers.");
+			alert(t("WAMaps works best on Chrome or Edge browsers."));
 		}
 	}
 	showBrowserRecommendationIfNeeded();
@@ -73,7 +75,7 @@
 	 * ---------------------------------------------------------------- */
 	const setOnline = (online) => {
 		onlineDotEl.style.backgroundColor = online ? "transparent" : "#FF6B35";
-		onlineDotEl.title = online ? "Online" : "Offline";
+		onlineDotEl.title = t(online ? "Online" : "Offline");
 	};
 	setOnline(navigator.onLine);
 	window.addEventListener("online", () => {
@@ -89,8 +91,12 @@
 	/* ------------------------------------------------------------------
 	 * Basemap toggle
 	 * ---------------------------------------------------------------- */
+	let nextBasemap = "satellite view"; // what the next click shows
+	const refreshBasemapTitle = () => (basemapBtn.title = t(`Switch to ${nextBasemap}`));
+	refreshBasemapTitle();
 	basemapBtn.addEventListener("click", () => {
-		basemapBtn.title = `Switch to ${toggleBasemap()}`;
+		nextBasemap = toggleBasemap();
+		refreshBasemapTitle();
 	});
 
 	/* ------------------------------------------------------------------
@@ -137,8 +143,9 @@
 		e.preventDefault();
 		const data = new FormData(contactForm);
 		data.append("_subject", "New contact from WhatsApp Maps");
+		const sendLabel = contactSend.querySelector("span"); // next to the button's icon
 		contactSend.disabled = true;
-		contactSend.textContent = "Sending…";
+		sendLabel.textContent = t("Sending…");
 		contactStatus.className = "contact-status";
 		contactStatus.textContent = "";
 		try {
@@ -146,14 +153,14 @@
 			if (!res.ok) throw new Error("Formspree responded " + res.status);
 			contactForm.reset();
 			contactStatus.classList.add("contact-status--ok");
-			contactStatus.textContent = "Thank you. We'll get back to you shortly.";
+			contactStatus.textContent = t("Thank you. We'll get back to you shortly.");
 		} catch (err) {
 			console.error("Error sending contact form:", err);
 			contactStatus.classList.add("contact-status--error");
-			contactStatus.textContent = "Something went wrong. Please try again in a moment.";
+			contactStatus.textContent = t("Something went wrong. Please try again in a moment.");
 		} finally {
 			contactSend.disabled = false;
-			contactSend.textContent = "Send message";
+			sendLabel.textContent = t("Send message");
 		}
 	});
 
@@ -208,9 +215,9 @@
 	});
 
 	/* ------------------------------------------------------------------
-	 * Bottom bar. Before a chat is imported: "Create WhatsApp Map".
-	 * Afterwards: back arrow | "Report" | "Map". "Report" opens the report
-	 * view; "Map" opens the "Share map" view.
+	 * Bottom bar. Before a chat is imported: "Create". Afterwards: a round
+	 * "+" (the same Create modal) and "Share", which asks what to share:
+	 * "Report" opens the report view, "Map" the "Share map" view.
 	 * ---------------------------------------------------------------- */
 	const handleDownloadMap = async (format) => {
 		if (!currentDataset) return;
@@ -294,11 +301,11 @@
 			box.remove();
 		}
 		shareLinkCopy.classList.add("is-done");
-		shareLinkCopy.title = "Copied";
+		shareLinkCopy.title = t("Copied");
 		clearTimeout(copyDoneTimer);
 		copyDoneTimer = setTimeout(() => {
 			shareLinkCopy.classList.remove("is-done");
-			shareLinkCopy.title = "Copy the link";
+			shareLinkCopy.title = t("Copy the link");
 		}, 1500);
 	});
 
@@ -311,14 +318,14 @@
 		shareView.scrollTop = 0;
 		refreshShareButtons();
 		if (uploading) return; // the view was closed and opened again during the upload
-		setShareStatus(linkIsCurrent() ? "Your link is ready." : "");
+		setShareStatus(linkIsCurrent() ? t("Your link is ready.") : "");
 	}
 
 	// "Generate shareable link": encrypts and uploads the map (once per map and
 	// per state of the "Anonymise" switch)
 	async function generateLink() {
 		if (!currentDataset || uploading || linkIsCurrent()) return;
-		if (!navigator.onLine) return setShareStatus("You are offline. Connect to the internet to share the map as a link.");
+		if (!navigator.onLine) return setShareStatus(t("You are offline. Connect to the internet to share the map as a link."));
 		uploading = true;
 		refreshShareButtons();
 		refreshNamesSwitches();
@@ -329,13 +336,13 @@
 			const shared = shareData(); // what is encrypted has the names the switch says
 			const { url } = await PrivateShare.upload(shared.data, shared.imgZip, name, (done, total) => {
 				const percent = Math.round((done / total) * 100);
-				setShareStatus(`Encrypting your map… ${percent}%`, percent);
+				setShareStatus(t("Encrypting your map… {percent}%", { percent }), percent);
 			});
 			linkShare = { dataset, anonymised, url };
-			setShareStatus(linkIsCurrent() ? "Your link is ready." : ""); // not when another map was imported meanwhile
+			setShareStatus(linkIsCurrent() ? t("Your link is ready.") : ""); // not when another map was imported meanwhile
 		} catch (err) {
 			console.error("Error sharing the map:", err);
-			setShareStatus("The map could not be encrypted and uploaded. Check your connection and try again.");
+			setShareStatus(t("The map could not be encrypted and uploaded. Check your connection and try again."));
 		} finally {
 			uploading = false;
 			refreshShareButtons();
@@ -362,7 +369,7 @@
 		if (!format || !currentDataset) return;
 		try {
 			await handleDownloadMap(format);
-			shareDownloadStatus.textContent = format === "zip" ? "ZIP file downloaded. Attach it to a WhatsApp chat or group." : `${format === "csv" ? "CSV" : "GeoJSON"} file downloaded.`;
+			shareDownloadStatus.textContent = format === "zip" ? t("ZIP file downloaded. Attach it to a WhatsApp chat or group.") : t("{format} file downloaded.", { format: format === "csv" ? "CSV" : "GeoJSON" });
 		} catch (err) {
 			console.error("Error downloading data:", err);
 		}
@@ -406,9 +413,9 @@
 			const input = label.querySelector("input");
 			input.checked = namesAnonymised;
 			input.disabled = uploading; // not while a map is being encrypted
-			label.querySelector(".names-switch__hint").textContent = namesAnonymised
-				? "Shared with city names, like “Paris-1234”. Your own map keeps the real names."
-				: "Shared with the names in the chat.";
+			label.querySelector(".names-switch__hint").textContent = t(
+				namesAnonymised ? "Shared with city names, like “Paris-1234”. Your own map keeps the real names." : "Shared with the names in the chat."
+			);
 		}
 	}
 	function setNamesAnonymised(anonymise) {
@@ -423,19 +430,37 @@
 
 	const refreshCreateButton = () => {
 		const hasMap = Boolean(currentDataset);
-		// with a map, "Create" becomes a round back arrow that reopens the Create modal
-		createBtn.title = hasMap ? "Back: import another chat" : "";
-		if (hasMap) createBtn.setAttribute("aria-label", "Back: import another chat");
+		// with a map, "Create" becomes a round "+" (it still opens the Create modal) and "Share" shows
+		createBtn.title = hasMap ? t("Create another WhatsApp Map") : "";
+		if (hasMap) createBtn.setAttribute("aria-label", t("Create another WhatsApp Map"));
 		else createBtn.removeAttribute("aria-label");
-		reportBtn.style.display = hasMap ? "flex" : "none";
-		dataBtn.style.display = hasMap ? "flex" : "none";
+		shareBtn.style.display = hasMap ? "flex" : "none";
 		actionButtonsEl.classList.toggle("has-map", hasMap);
 	};
 	createBtn.addEventListener("click", openCreateModal);
+
+	// "Share": a small window with "Report" and "Map"
+	const closeShareModal = () => (shareModal.style.display = "none");
+	shareBtn.addEventListener("click", () => {
+		if (!currentDataset) return;
+		closeCreateModal();
+		shareModal.style.display = "flex";
+	});
+	$("share-modal-close").addEventListener("click", closeShareModal);
+	shareModal.addEventListener("click", (e) => {
+		if (e.target === shareModal) closeShareModal(); // a tap outside the box
+	});
+	document.addEventListener("keydown", (e) => {
+		if (e.key === "Escape" && shareModal.style.display !== "none") closeShareModal();
+	});
 	reportBtn.addEventListener("click", () => {
+		closeShareModal();
 		if (currentDataset) openReport(shareData()); // also holds the photo zip; city names while "Anonymise group members' names" is on
 	});
-	dataBtn.addEventListener("click", openShareView);
+	dataBtn.addEventListener("click", () => {
+		closeShareModal();
+		openShareView();
+	});
 
 	/* ------------------------------------------------------------------
 	 * File picking (FilePicker in MainMenu.jsx) + conversion
@@ -455,7 +480,7 @@
 
 	async function loadFile(file) {
 		if (!file || !allowedExtensions.some((ext) => file.name.toLowerCase().endsWith(ext))) {
-			alert("Please drop a valid file (.zip, .txt, .geojson, .json) or image files.");
+			alert(t("Please drop a valid file (.zip, .txt, .geojson, .json) or image files."));
 			return;
 		}
 		showLoadingMessage(true);
@@ -468,7 +493,7 @@
 					empty: "This ZIP has no WhatsApp chat in it. Import the .zip file that WhatsApp creates when you export a chat.",
 					chat: "The chat in this ZIP could not be read.",
 				};
-				if (result.error) alert(messages[result.error] || messages.chat);
+				if (result.error) alert(t(messages[result.error] || messages.chat));
 				return;
 			}
 			currentDataset = result.data;
@@ -508,7 +533,7 @@
 
 	async function openSharedMap(text) {
 		keyOpenBtn.disabled = true;
-		keyStatus.textContent = "Opening the map…";
+		keyStatus.textContent = t("Opening the map…");
 		showLoadingMessage(true);
 		try {
 			const result = await PrivateShare.open(sharedMapId, text);
@@ -532,7 +557,7 @@
 				missing: "This map is no longer available. Ask the sender to share it again.",
 				network: "The map could not be loaded. Check your connection and try again.",
 			};
-			keyStatus.textContent = messages[err.code] || messages.network;
+			keyStatus.textContent = t(messages[err.code] || messages.network);
 			keyModal.style.display = "flex";
 		} finally {
 			showLoadingMessage(false);
@@ -553,7 +578,7 @@
 				keyInput.value = await navigator.clipboard.readText();
 				openSharedMap(keyInput.value);
 			} catch (err) {
-				keyStatus.textContent = "Paste was not allowed. Press and hold in the box, then tap Paste.";
+				keyStatus.textContent = t("Paste was not allowed. Press and hold in the box, then tap Paste.");
 				keyInput.focus();
 			}
 		});
@@ -584,7 +609,7 @@
 		} catch (err) {
 			console.error("Error opening demo chat:", err);
 			showLoadingMessage(false);
-			alert("Sorry, the demo chat could not be opened. Please try again later.");
+			alert(t("Sorry, the demo chat could not be opened. Please try again later."));
 		}
 	});
 
@@ -592,6 +617,22 @@
 		currentDataset = dataset.data;
 		linkShare = null; // the map changed: its private link must be made again
 		refreshShareButtons();
+	});
+
+	// The language was switched (the globe button, js/i18n.js): the texts set from
+	// here follow. The page's own texts are done by i18n.js; the report and the
+	// "Share map" view are closed then (the button is on the map) and are in the
+	// new language when they open.
+	document.addEventListener("wamaps-language", () => {
+		map.closePopup(); // marker popups are written when they open
+		setOnline(navigator.onLine);
+		refreshBasemapTitle();
+		refreshCreateButton();
+		refreshNamesSwitches();
+		shareLinkCopy.title = t("Copy the link");
+		setShareStatus(!uploading && linkIsCurrent() ? t("Your link is ready.") : "");
+		shareDownloadStatus.textContent = "";
+		keyStatus.textContent = "";
 	});
 
 	// Service worker, files shared to / opened with the installed app, install button (pwa.js)

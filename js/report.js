@@ -9,9 +9,10 @@
 	const MAX_PHOTOS = 60; // photos shown in the report
 	const PHOTO_MAX_PX = 640; // photos are downscaled to keep the PDF small
 	const PDF_WIDTH_PX = 794; // A4 width at 96 dpi; the report is laid out at this width for the PDF
-	const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-	const WEEKDAYS_LONG = ["Mondays", "Tuesdays", "Wednesdays", "Thursdays", "Fridays", "Saturdays", "Sundays"];
-	const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+	// In the app's language (js/i18n.js), looked up each time they are used
+	const weekdays = () => t("Mon Tue Wed Thu Fri Sat Sun").split(" ");
+	const weekdaysLong = () => t("Mondays Tuesdays Wednesdays Thursdays Fridays Saturdays Sundays").split(" ");
+	const monthNames = () => t("Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec").split(" ");
 	const STOPWORDS = new Set(
 		(
 			"the and for are but not you all any can had her was one our out day get has him his how its may new now old see two way who did " +
@@ -35,7 +36,7 @@
 	const waBtn = $("report-share-whatsapp");
 	const pdfStatus = $("report-pdf-status");
 	const pdfLoading = $("report-pdf-loading");
-	const pdfBtnLabel = pdfBtn.textContent;
+	const pdfBtnText = pdfBtn.querySelector("span"); // next to the button's icon
 
 	let buildToken = 0; // guards against a stale build finishing after close / reopen
 	let reportName = "WhatsApp Map";
@@ -44,10 +45,10 @@
 	 * Helpers
 	 * ---------------------------------------------------------------- */
 	const pad = (n) => String(n).padStart(2, "0");
-	const fmtDate = (d) => `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+	const fmtDate = (d) => `${d.getDate()} ${monthNames()[d.getMonth()]} ${d.getFullYear()}`;
 	const fmtDateTime = (d) => `${fmtDate(d)}, ${pad(d.getHours())}:${pad(d.getMinutes())}`;
 	const dayKey = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-	const plural = (n, word, many) => `${n.toLocaleString("en")} ${n === 1 ? word : many || word + "s"}`;
+	const plural = I18N.count; // "3 photos"
 
 	// The conversion writes "YYYY-M-DTHH:MM:SS" (not zero-padded), so parse by hand.
 	function parseDatetime(value) {
@@ -77,7 +78,7 @@
 		return 6371 * 2 * Math.asin(Math.sqrt(a));
 	}
 
-	const fmtKm = (km) => (km < 1 ? `${Math.round(km * 1000)} m` : km < 10 ? `${km.toFixed(1)} km` : `${Math.round(km).toLocaleString("en")} km`);
+	const fmtKm = (km) => (km < 1 ? `${Math.round(km * 1000)} m` : km < 10 ? `${I18N.num(km, 1)} km` : `${I18N.num(Math.round(km))} km`);
 
 	const topEntries = (mapObj, n) => [...mapObj.entries()].sort((a, b) => b[1] - a[1]).slice(0, n);
 
@@ -110,7 +111,7 @@
 			minLng = Math.min(minLng, lng);
 			maxLng = Math.max(maxLng, lng);
 
-			const observer = p.observer || "Unknown";
+			const observer = p.observer || t("Unknown");
 			s.observers.set(observer, (s.observers.get(observer) || 0) + 1);
 
 			const nPhotos = (p.imgFilenames || []).filter(Boolean).length;
@@ -159,7 +160,7 @@
 		if (spanDays <= 45) {
 			unit = "day";
 			keyOf = (d) => dayKey(d);
-			labelOf = (d) => `${d.getDate()} ${MONTHS[d.getMonth()]}`;
+			labelOf = (d) => `${d.getDate()} ${monthNames()[d.getMonth()]}`;
 			for (let i = 0; i <= spanDays; i++) {
 				const d = new Date(first.getFullYear(), first.getMonth(), first.getDate() + i);
 				buckets.set(keyOf(d), { label: labelOf(d), value: 0 });
@@ -167,7 +168,7 @@
 		} else if (months <= 48) {
 			unit = "month";
 			keyOf = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
-			labelOf = (d) => `${MONTHS[d.getMonth()]} ${String(d.getFullYear()).slice(2)}`;
+			labelOf = (d) => `${monthNames()[d.getMonth()]} ${String(d.getFullYear()).slice(2)}`;
 			for (let i = 0; i <= months; i++) {
 				const d = new Date(first.getFullYear(), first.getMonth() + i, 1);
 				buckets.set(keyOf(d), { label: labelOf(d), value: 0 });
@@ -182,23 +183,23 @@
 	}
 
 	function buildSummary(name, s) {
-		if (s.total === 0) return ["This map has no data points yet."];
+		if (s.total === 0) return [t("This map has no data points yet.")];
 		const out = [];
 		const observers = s.observers.size;
-		let intro = `“${name}” contains ${plural(s.total, "data point")} shared by ${plural(observers, "observer")}`;
+		let intro = t("“{name}” contains {points} shared by {observers}", { name, points: plural(s.total, "data point"), observers: plural(observers, "observer") });
 		if (s.dates.length > 0) {
 			const first = s.dates[0];
 			const last = s.dates[s.dates.length - 1];
 			intro +=
 				dayKey(first) === dayKey(last)
-					? ` on ${fmtDate(first)}`
-					: ` between ${fmtDate(first)} and ${fmtDate(last)}, on ${plural(s.days.size, "active day")}`;
+					? t(" on {date}", { date: fmtDate(first) })
+					: t(" between {first} and {last}, on {days}", { first: fmtDate(first), last: fmtDate(last), days: plural(s.days.size, "active day") });
 		}
 		out.push(intro + ".");
 
 		if (observers > 1) {
 			const [topName, topCount] = topEntries(s.observers, 1)[0];
-			out.push(`The most active observer was ${topName}, with ${plural(topCount, "point")} (${Math.round((topCount / s.total) * 100)}% of the map).`);
+			out.push(t("The most active observer was {name}, with {points} ({percent}% of the map).", { name: topName, points: plural(topCount, "point"), percent: Math.round((topCount / s.total) * 100) }));
 		}
 		if (s.days.size > 1) {
 			const [busyKey, busyCount] = topEntries(s.days, 1)[0];
@@ -206,16 +207,26 @@
 			const peakHour = s.hours.indexOf(Math.max(...s.hours));
 			const peakDay = s.weekdays.indexOf(Math.max(...s.weekdays));
 			out.push(
-				`The busiest day was ${fmtDate(new Date(y, m - 1, d))} (${plural(busyCount, "point")}); contributions are most frequent on ${WEEKDAYS_LONG[peakDay]} and around ${pad(peakHour)}:00.`
+				t("The busiest day was {date} ({points}); contributions are most frequent on {weekday} and around {hour}:00.", {
+					date: fmtDate(new Date(y, m - 1, d)),
+					points: plural(busyCount, "point"),
+					weekday: weekdaysLong()[peakDay],
+					hour: pad(peakHour),
+				})
 			);
 		}
-		out.push(
-			s.photos > 0
-				? `${plural(s.photos, "photo")} ${s.photos === 1 ? "is" : "are"} attached to ${plural(s.withPhotos, "point")}, and ${plural(s.withText, "point")} ${s.withText === 1 ? "has" : "have"} a written observation.`
-				: `No photos are attached; ${plural(s.withText, "point")} ${s.withText === 1 ? "has" : "have"} a written observation.`
-		);
+		const written = t(s.withText === 1 ? "{points} has a written observation" : "{points} have a written observation", { points: plural(s.withText, "point") });
+		if (s.photos > 0) {
+			const attached = t(s.photos === 1 ? "{photos} is attached to {points}" : "{photos} are attached to {points}", {
+				photos: plural(s.photos, "photo"),
+				points: plural(s.withPhotos, "point"),
+			});
+			out.push(t("{attached}, and {written}.", { attached, written }));
+		} else {
+			out.push(t("No photos are attached; {written}.", { written }));
+		}
 		if (s.total > 1 && s.spanKm > 0) {
-			out.push(`The points span about ${fmtKm(s.spanKm)} from corner to corner of the mapped area.`);
+			out.push(t("The points span about {distance} from corner to corner of the mapped area.", { distance: fmtKm(s.spanKm) }));
 		}
 		return out;
 	}
@@ -392,7 +403,7 @@
 			const fill = el("span", "report-hbar__fill");
 			fill.style.width = `${Math.max(1.5, (item.value / max) * 100)}%`;
 			track.appendChild(fill);
-			row.append(track, el("span", "report-hbar__value", item.value.toLocaleString("en")));
+			row.append(track, el("span", "report-hbar__value", I18N.num(item.value)));
 			wrap.appendChild(row);
 		}
 		return wrap;
@@ -406,7 +417,7 @@
 		items.forEach((item, i) => {
 			const col = el("div", "report-vbar");
 			const plot = el("div", "report-vbar__plot");
-			if (item.value > 0 && (showAll || i === peak)) plot.appendChild(el("span", "report-vbar__value", item.value.toLocaleString("en")));
+			if (item.value > 0 && (showAll || i === peak)) plot.appendChild(el("span", "report-vbar__value", I18N.num(item.value)));
 			const fill = el("span", "report-vbar__fill");
 			fill.style.height = item.value > 0 ? `${Math.max(2, (item.value / max) * 100)}%` : "0";
 			plot.appendChild(fill);
@@ -429,10 +440,10 @@
 		logo.src = LOGO_DATA_URI;
 		logo.alt = "";
 		logo.className = "report-logo";
-		brand.append(logo, document.createTextNode("WhatsApp Maps report"));
+		brand.append(logo, document.createTextNode(t("WhatsApp Maps report")));
 		header.appendChild(brand);
 		header.appendChild(el("h1", "report-title", name));
-		header.appendChild(el("p", "report-sub", `Generated on ${fmtDate(new Date())}`));
+		header.appendChild(el("p", "report-sub", t("Generated on {date}", { date: fmtDate(new Date()) })));
 		paper.appendChild(header);
 
 		/* headline figures */
@@ -444,83 +455,88 @@
 				: `${fmtDate(s.dates[0])} – ${fmtDate(s.dates[s.dates.length - 1])}`;
 		const tiles = atom(el("div", "report-tiles"));
 		[
-			[s.total.toLocaleString("en"), s.total === 1 ? "Data point" : "Data points"],
-			[s.observers.size.toLocaleString("en"), s.observers.size === 1 ? "Observer" : "Observers"],
-			[s.photos.toLocaleString("en"), s.photos === 1 ? "Photo" : "Photos"],
-			[s.days.size.toLocaleString("en"), s.days.size === 1 ? "Active day" : "Active days"],
-			[s.total > 1 ? fmtKm(s.spanKm) : "—", "Area span"],
-			[s.days.size > 0 ? (s.dates.length / s.days.size).toFixed(1) : "—", "Points per active day"],
+			[I18N.num(s.total), t(s.total === 1 ? "Data point" : "Data points")],
+			[I18N.num(s.observers.size), t(s.observers.size === 1 ? "Observer" : "Observers")],
+			[I18N.num(s.photos), t(s.photos === 1 ? "Photo" : "Photos")],
+			[I18N.num(s.days.size), t(s.days.size === 1 ? "Active day" : "Active days")],
+			[s.total > 1 ? fmtKm(s.spanKm) : "—", t("Area span")],
+			[s.days.size > 0 ? I18N.num(s.dates.length / s.days.size, 1) : "—", t("Points per active day")],
 		].forEach(([value, label]) => {
 			const tile = el("div", "report-tile");
 			tile.append(el("span", "report-tile__value", value), el("span", "report-tile__label", label));
 			tiles.appendChild(tile);
 		});
 		paper.appendChild(tiles);
-		paper.appendChild(atom(el("p", "report-period", `Period covered: ${period}`)));
+		paper.appendChild(atom(el("p", "report-period", t("Period covered: {period}", { period }))));
 
 		/* summary */
-		paper.appendChild(heading("Summary"));
+		paper.appendChild(heading(t("Summary")));
 		paper.appendChild(atom(el("p", "report-summary", buildSummary(name, s).join(" "))));
 
 		if (s.total === 0) return;
 
 		/* map */
-		paper.appendChild(heading("Map"));
+		paper.appendChild(heading(t("Map")));
 		const figure = atom(el("figure", "report-map"));
 		if (mapImage) {
 			const img = document.createElement("img");
 			img.src = mapImage.src;
-			img.alt = "Map of all data points";
+			img.alt = t("Map of all data points");
 			figure.appendChild(img);
 			const b = s.bbox;
 			figure.appendChild(
 				el(
 					"figcaption",
 					"report-note",
-					`${plural(s.total, "point")} · latitude ${b.minLat.toFixed(4)} to ${b.maxLat.toFixed(4)}, longitude ${b.minLng.toFixed(4)} to ${b.maxLng.toFixed(4)}` +
-						(mapImage.hasTiles ? ` · Basemap © ${MAPBOX_TOKEN ? "Mapbox, " : ""}OpenStreetMap contributors` : " · Basemap unavailable")
+					t("{points} · latitude {minLat} to {maxLat}, longitude {minLng} to {maxLng}", {
+						points: plural(s.total, "point"),
+						minLat: b.minLat.toFixed(4),
+						maxLat: b.maxLat.toFixed(4),
+						minLng: b.minLng.toFixed(4),
+						maxLng: b.maxLng.toFixed(4),
+					}) + (mapImage.hasTiles ? t(" · Basemap © {source}OpenStreetMap contributors", { source: MAPBOX_TOKEN ? "Mapbox, " : "" }) : t(" · Basemap unavailable"))
 				)
 			);
 		}
 		paper.appendChild(figure);
 
 		/* stats */
-		paper.appendChild(heading("Statistics"));
+		paper.appendChild(heading(t("Statistics")));
 		const grid = el("div", "report-grid");
 
 		const obs = topEntries(s.observers, 8).map(([label, value]) => ({ label, value }));
 		const others = s.total - obs.reduce((sum, o) => sum + o.value, 0);
-		if (others > 0) obs.push({ label: `Others (${s.observers.size - 8})`, value: others });
-		grid.appendChild(card("Points per observer", hBars(obs), window.WAMAPS_REAL_NAMES ? null : "Observer names are anonymised."));
+		if (others > 0) obs.push({ label: t("Others ({n})", { n: s.observers.size - 8 }), value: others });
+		grid.appendChild(card(t("Points per observer"), hBars(obs), window.WAMAPS_REAL_NAMES ? null : t("Observer names are anonymised.")));
 
 		const timeline = buildTimeline(s.dates);
 		if (timeline) {
 			const every = Math.max(1, Math.ceil(timeline.items.length / 6));
-			grid.appendChild(card(`Points per ${timeline.unit}`, vBars(timeline.items, every)));
-			grid.appendChild(card("Points by hour of day", vBars(s.hours.map((value, h) => ({ label: `${pad(h)}h`, value })), 6)));
-			grid.appendChild(card("Points by day of week", vBars(s.weekdays.map((value, i) => ({ label: WEEKDAYS[i], value })))));
+			grid.appendChild(card(t(`Points per ${timeline.unit}`), vBars(timeline.items, every)));
+			grid.appendChild(card(t("Points by hour of day"), vBars(s.hours.map((value, h) => ({ label: `${pad(h)}h`, value })), 6)));
+			grid.appendChild(card(t("Points by day of week"), vBars(s.weekdays.map((value, i) => ({ label: weekdays()[i], value })))));
 		}
 
 		const words = topEntries(s.words, 10).map(([label, value]) => ({ label, value }));
-		if (words.length > 0) grid.appendChild(card("Most used words", hBars(words), "From the written observations."));
+		if (words.length > 0) grid.appendChild(card(t("Most used words"), hBars(words), t("From the written observations.")));
 
 		const emojis = topEntries(s.emojis, 12);
 		if (emojis.length > 0) {
 			const chips = el("div", "report-chips");
 			emojis.forEach(([emoji, count]) => chips.appendChild(el("span", "report-chip", `${emoji} × ${count}`)));
-			grid.appendChild(card("Most used emoji", chips));
+			grid.appendChild(card(t("Most used emoji"), chips));
 		}
 		paper.appendChild(grid);
 
 		/* photos */
-		paper.appendChild(heading("Photos"));
+		paper.appendChild(heading(t("Photos")));
 		if (photos.length === 0) {
 			paper.appendChild(
-				atom(el("p", "report-note", s.photos > 0 ? "The photos are not available — import the chat ZIP exported “with media” to include them." : "This map has no photos."))
+				atom(el("p", "report-note", t(s.photos > 0 ? "The photos are not available — import the chat ZIP exported “with media” to include them." : "This map has no photos.")))
 			);
 		} else {
 			if (s.photos > photos.length) {
-				paper.appendChild(atom(el("p", "report-note", `Showing ${photos.length} of ${s.photos.toLocaleString("en")} photos.`), true));
+				paper.appendChild(atom(el("p", "report-note", t("Showing {shown} of {total} photos.", { shown: photos.length, total: I18N.num(s.photos) })), true));
 			}
 			const gallery = el("div", "report-photos");
 			for (const photo of photos) {
@@ -528,11 +544,11 @@
 				const fig = atom(el("figure", "report-photo"));
 				const img = document.createElement("img");
 				img.src = photo.src;
-				img.alt = "Photo from the chat";
+				img.alt = t("Photo from the chat");
 				fig.appendChild(img);
 				const cap = el("figcaption");
 				const date = parseDatetime(p.datetime);
-				cap.appendChild(el("strong", null, p.observer || "Unknown"));
+				cap.appendChild(el("strong", null, p.observer || t("Unknown")));
 				if (date) cap.appendChild(el("span", "report-photo__date", fmtDateTime(date)));
 				const text = cleanText(p.observations).replace(/\n/g, " ");
 				if (text) cap.appendChild(el("span", "report-photo__text", text.length > 110 ? text.slice(0, 109) + "…" : text));
@@ -542,7 +558,7 @@
 			paper.appendChild(gallery);
 		}
 
-		paper.appendChild(atom(el("p", "report-footer", "Made with WhatsApp Maps.")));
+		paper.appendChild(atom(el("p", "report-footer", t("Made with WhatsApp Maps."))));
 	}
 
 	/* ------------------------------------------------------------------
@@ -558,15 +574,15 @@
 		waBtn.disabled = true;
 		pdfStatus.textContent = "";
 		pdfLoading.style.display = "none";
-		pdfBtn.textContent = pdfBtnLabel;
+		pdfBtnText.textContent = t("Download PDF");
 		pdfFilePromise = null; // the PDF of the previous report
 		paper.innerHTML = "";
 		// "Building your report… 40%" with a bar: the map is one step, each photo another
-		const loadingText = el("p", "report-loading", "Building your report…");
+		const loadingText = el("p", "report-loading", t("Building your report…"));
 		const progress = el("div", "share-progress");
 		const progressBar = el("div", "share-progress__bar");
 		progress.setAttribute("role", "progressbar");
-		progress.setAttribute("aria-label", "Building your report");
+		progress.setAttribute("aria-label", t("Building your report"));
 		progress.appendChild(progressBar);
 		paper.append(loadingText, progress);
 		let mapDone = 0;
@@ -576,7 +592,7 @@
 			const percent = Math.round(((mapDone + photosDone) / (1 + photosTotal)) * 100);
 			progressBar.style.width = `${percent}%`;
 			progress.setAttribute("aria-valuenow", String(percent));
-			loadingText.textContent = `Building your report… ${percent}%`;
+			loadingText.textContent = t("Building your report… {percent}%", { percent });
 		};
 		showProgress();
 
@@ -610,7 +626,7 @@
 			console.error("Error building report:", err);
 			if (token !== buildToken) return false;
 			paper.innerHTML = "";
-			paper.appendChild(el("p", "report-loading", "Sorry, the report could not be built."));
+			paper.appendChild(el("p", "report-loading", t("Sorry, the report could not be built.")));
 			return false;
 		}
 	}
@@ -706,7 +722,7 @@
 				pdf.setFont("helvetica", "normal");
 				pdf.setFontSize(8);
 				pdf.setTextColor(130);
-				pdf.text(`WhatsApp Maps report  ·  Page ${p + 1} of ${pages.length}`, pageW / 2, pageH - 20, { align: "center" });
+				pdf.text(t("WhatsApp Maps report  ·  Page {page} of {pages}", { page: p + 1, pages: pages.length }), pageW / 2, pageH - 20, { align: "center" });
 			}
 
 			return pdf;
@@ -733,17 +749,17 @@
 	// "Preparing PDF…" with the loading image, while the PDF is made
 	const setPdfBusy = (busy) => {
 		pdfLoading.style.display = busy ? "block" : "none";
-		pdfStatus.textContent = busy ? "Preparing PDF…" : "";
+		pdfStatus.textContent = busy ? t("Preparing PDF…") : "";
 		pdfBtn.disabled = busy;
 		waBtn.disabled = busy;
-		pdfBtn.textContent = busy ? "Preparing PDF…" : pdfBtnLabel;
+		pdfBtnText.textContent = t(busy ? "Preparing PDF…" : "Download PDF");
 	};
 	// Makes the PDF (or takes the one already made). Resolves to { file, fresh }:
 	// fresh is false when the tap that asked for it is too long ago for the
 	// browser to let the page share or open anything (it took a while to make).
 	async function preparePdf() {
 		if (!pdfToolsReady()) {
-			alert("The PDF tools could not be loaded. Check your internet connection and reload the page.");
+			alert(t("The PDF tools could not be loaded. Check your internet connection and reload the page."));
 			return null;
 		}
 		const token = buildToken;
@@ -758,7 +774,7 @@
 			console.error("Error creating PDF:", err);
 			if (token === buildToken) {
 				setPdfBusy(false);
-				pdfStatus.textContent = "Sorry, the PDF could not be created.";
+				pdfStatus.textContent = t("Sorry, the PDF could not be created.");
 			}
 			return null;
 		}
@@ -793,7 +809,7 @@
 		if (!pdf) return;
 		if (!pdf.fresh) {
 			// making the PDF took longer than the browser allows between a tap and sharing
-			pdfStatus.textContent = "The PDF is ready. Tap the WhatsApp button again to share it.";
+			pdfStatus.textContent = t("The PDF is ready. Tap the WhatsApp button again to share it.");
 			return;
 		}
 		if (canSharePdf()) {
@@ -807,8 +823,8 @@
 			}
 		}
 		savePdf(pdf.file);
-		window.open(`https://wa.me/?text=${encodeURIComponent(`📄 ${reportName}: WhatsApp Maps report (PDF attached)`)}`, "_blank", "noopener");
-		pdfStatus.textContent = "PDF downloaded. Attach it to your chat in WhatsApp.";
+		window.open(`https://wa.me/?text=${encodeURIComponent(t("📄 {name}: WhatsApp Maps report (PDF attached)", { name: reportName }))}`, "_blank", "noopener");
+		pdfStatus.textContent = t("PDF downloaded. Attach it to your chat in WhatsApp.");
 	});
 	closeBtn.addEventListener("click", closeReport);
 	document.addEventListener("keydown", (e) => {
@@ -819,6 +835,6 @@
 	// shared with share.js
 	window.WAReport = {
 		pointsOf, nameOf, computeStats, buildTimeline, renderStaticMap, loadPhotos, loadImage,
-		parseDatetime, cleanText, fmtDate, fmtKm, dayKey, topEntries, pad, WEEKDAYS_LONG,
+		parseDatetime, cleanText, fmtDate, fmtKm, dayKey, topEntries, pad, weekdaysLong,
 	};
 })();
