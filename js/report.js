@@ -49,6 +49,8 @@
 	const fmtDateTime = (d) => `${fmtDate(d)}, ${pad(d.getHours())}:${pad(d.getMinutes())}`;
 	const dayKey = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 	const plural = I18N.count; // "3 photos"
+	// a point the sender placed by moving the pin on the map (import_whatsapp.js)
+	const isMapPin = (f) => Boolean(f.properties) && f.properties.locationType === "pin";
 
 	// The conversion writes "YYYY-M-DTHH:MM:SS" (not zero-padded), so parse by hand.
 	function parseDatetime(value) {
@@ -312,7 +314,7 @@
 				const y = projY(lat, z) - top;
 				ctx.beginPath();
 				ctx.arc(x, y, 7, 0, Math.PI * 2);
-				ctx.fillStyle = "#25D365";
+				ctx.fillStyle = isMapPin(f) ? "#FFD60A" : "#25D365"; // yellow: placed by hand on the map
 				ctx.fill();
 				ctx.lineWidth = 2.5;
 				ctx.strokeStyle = "#ffffff";
@@ -430,7 +432,7 @@
 		return wrap;
 	}
 
-	function renderReport(name, s, mapImage, photos) {
+	function renderReport(name, s, mapImage, photos, hasMapPins) {
 		paper.innerHTML = "";
 
 		/* header */
@@ -494,7 +496,7 @@
 						maxLat: b.maxLat.toFixed(4),
 						minLng: b.minLng.toFixed(4),
 						maxLng: b.maxLng.toFixed(4),
-					}) + (mapImage.hasTiles ? t(" · Basemap © {source}OpenStreetMap contributors", { source: MAPBOX_TOKEN ? "Mapbox, " : "" }) : t(" · Basemap unavailable"))
+					}) + (mapImage.hasTiles ? t(" · Basemap © {source}OpenStreetMap contributors", { source: MAPBOX_TOKEN ? "Mapbox, " : "" }) : t(" · Basemap unavailable")) + (hasMapPins ? t(" · yellow: map pins") : "")
 				)
 			);
 		}
@@ -618,7 +620,7 @@
 				}),
 			]);
 			if (token !== buildToken) return false;
-			renderReport(reportName, stats, mapImage, photos);
+			renderReport(reportName, stats, mapImage, photos, points.some(isMapPin));
 			pdfBtn.disabled = false;
 			waBtn.disabled = false;
 			return true;

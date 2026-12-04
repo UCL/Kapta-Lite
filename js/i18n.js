@@ -8,6 +8,7 @@
 //
 // In index.html:  data-i18n                       the element's text is translated
 //                 data-i18n-attr="title alt"      those attributes are translated
+//                 data-i18n-src="images/a.gif"    a picture with text in it: a-es.gif, a-fr.gif…
 //
 // The language starts as the device's when the app has it (Spanish, French,
 // Portuguese), English otherwise. The globe button on the map opens a menu to
@@ -272,6 +273,9 @@ const I18N = (() => {
 		"{count} images downloaded as a ZIP. Add them to a new {network} post in order.": "{count} imágenes descargadas en un ZIP. Añádelas en orden a una nueva publicación de {network}.",
 		"Sorry, the slides could not be prepared. Please try again.": "No se pudieron preparar las diapositivas. Inténtalo de nuevo.",
 		"Language": "Idioma",
+		"WhatsApp™ is a trademark of Meta.": "WhatsApp™ es una marca registrada de Meta.",
+		"WhatsApp Maps is an independent project.": "WhatsApp Maps es un proyecto independiente.",
+		" · yellow: map pins": " · amarillo: pines en el mapa",
 	};
 
 	// French: the same texts, in the same order as ES
@@ -494,6 +498,9 @@ const I18N = (() => {
 		"{count} images downloaded as a ZIP. Add them to a new {network} post in order.": "{count} images téléchargées dans un ZIP. Ajoutez-les dans l’ordre à un nouveau post {network}.",
 		"Sorry, the slides could not be prepared. Please try again.": "Les diapositives n’ont pas pu être préparées. Réessayez.",
 		"Language": "Langue",
+		"WhatsApp™ is a trademark of Meta.": "WhatsApp™ est une marque de Meta.",
+		"WhatsApp Maps is an independent project.": "WhatsApp Maps est un projet indépendant.",
+		" · yellow: map pins": " · jaune : repères placés sur la carte",
 	};
 
 	// Portuguese (Brazilian wording): the same texts, in the same order as ES
@@ -716,6 +723,9 @@ const I18N = (() => {
 		"{count} images downloaded as a ZIP. Add them to a new {network} post in order.": "{count} imagens baixadas em um ZIP. Adicione-as em ordem a uma nova publicação no {network}.",
 		"Sorry, the slides could not be prepared. Please try again.": "Não foi possível preparar os slides. Tente de novo.",
 		"Language": "Idioma",
+		"WhatsApp™ is a trademark of Meta.": "WhatsApp™ é uma marca registrada da Meta.",
+		"WhatsApp Maps is an independent project.": "WhatsApp Maps é um projeto independente.",
+		" · yellow: map pins": " · amarelo: alfinetes no mapa",
 	};
 
 	const LISTS = { en: null, es: ES, fr: FR, pt: PT };
@@ -762,6 +772,11 @@ const I18N = (() => {
 		document.querySelectorAll("[data-i18n-attr]").forEach((node) => {
 			if (!node._i18nAttrs) node._i18nAttrs = node.dataset.i18nAttr.split(/\s+/).map((name) => [name, node.getAttribute(name)]);
 			for (const [name, text] of node._i18nAttrs) node.setAttribute(name, t(text));
+		});
+		// pictures with text in them: "images/name.gif" in English, "images/name-es.gif" in Spanish
+		document.querySelectorAll("[data-i18n-src]").forEach((node) => {
+			const src = node.dataset.i18nSrc.replace(/(\.\w+)(\?.*)?$/, (whole, ext, query) => `${lang === "en" ? "" : "-" + lang}${ext}${query || ""}`);
+			if (node.getAttribute("src") !== src) node.setAttribute("src", src);
 		});
 		if (button) {
 			button.title = t("Language");

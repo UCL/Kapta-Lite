@@ -1730,7 +1730,7 @@ body {
     top: auto;
     bottom: auto;
     width: auto;
-    min-width: 8.5rem;
+    min-width: 0;
     max-width: calc(100vw - 6.5rem);
     height: 3.5rem;
     min-height: 3.5rem;
@@ -3218,14 +3218,14 @@ body {
 
 /* ===== Language button, left of the basemap button ===== */
 #map #lang-toggle {
-    right: 3.3rem;
-    top: 0.8rem;
+    right: 0.8rem;
+    top: 3.3rem;
     z-index: 1000;
     width: 2rem;
     height: 2rem;
     padding: 0.4rem;
     border: none;
-    border-radius: 50%;
+    border-radius: 0.5rem;
     background-color: #b9f0c8;
     color: #3a3a3a;
     cursor: pointer;
@@ -3323,8 +3323,8 @@ body {
 /* ===== Language menu, under the globe button ===== */
 .lang-menu {
     position: absolute;
-    top: 3.2rem;
-    right: 0.8rem;
+    top: 3.3rem;
+    right: 3.3rem;
     z-index: 1002;
     display: flex;
     flex-direction: column;
@@ -3366,4 +3366,24 @@ body {
 
 .lang-menu button[aria-checked="true"]::after {
     content: "✓";
+}
+
+
+/* "Create" and "Share" are as wide as their text */
+#map-actions-container .map-action-btn {
+    width: auto;
+    min-width: 0;
+    padding-inline: 1.3rem;
+}
+
+/* The basemap button is a rounded square, like the language button under it */
+#map #base-map--toggle {
+    border-radius: 0.5rem;
+}
+
+/* wide screens: the quote at the top of the Create modal keeps clear of the close button */
+@media screen and (min-width: 601px) {
+    #sharing-modal .option-button-container > p:first-child {
+        padding-inline: 2.2rem;
+    }
 }

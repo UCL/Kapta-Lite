@@ -71,10 +71,10 @@
 	<!-- Privacy-friendly analytics by Plausible -->
 	<!-- js/boot.js runs first: it takes the key of a private map link out of the
 	     address bar and tells the analytics below to send only the page's path. -->
-	<script src="js/boot.js?v=2026120357"></script>
+	<script src="js/boot.js?v=2026120359"></script>
 	<script async src="https://plausible.io/js/pa-QduxjHDqhSJD-xbl4uDZG.js"></script>
 
-	<link rel="stylesheet" href="css/style.css?v=2026120357" />
+	<link rel="stylesheet" href="css/style.css?v=2026120359" />
 	<style>
 		html, body {
 			background-color: #2D2C2C !important;
@@ -143,13 +143,13 @@
 			</div>
 			<div id="map-title" class="map-title"></div>
 
+			<button id="base-map--toggle" class="map-button" title="Switch to satellite view">
+				<svg class="svg-inline--fa" viewBox="0 0 576 512" fill="currentColor" style="color: #3a3a3a;" aria-hidden="true"><path d="M264.5 5.2c14.9-6.9 32.1-6.9 47 0l218.6 101c8.5 3.9 13.9 12.4 13.9 21.8s-5.4 17.9-13.9 21.8l-218.6 101c-14.9 6.9-32.1 6.9-47 0L45.9 149.8C37.4 145.8 32 137.3 32 128s5.4-17.9 13.9-21.8L264.5 5.2zM476.9 209.6l53.2 24.6c8.5 3.9 13.9 12.4 13.9 21.8s-5.4 17.9-13.9 21.8l-218.6 101c-14.9 6.9-32.1 6.9-47 0L45.9 277.8C37.4 273.8 32 265.3 32 256s5.4-17.9 13.9-21.8l53.2-24.6 152 70.2c23.4 10.8 50.4 10.8 73.8 0l152-70.2zm-152 198.2l152-70.2 53.2 24.6c8.5 3.9 13.9 12.4 13.9 21.8s-5.4 17.9-13.9 21.8l-218.6 101c-14.9 6.9-32.1 6.9-47 0L45.9 405.8C37.4 401.8 32 393.3 32 384s5.4-17.9 13.9-21.8l53.2-24.6 152 70.2c23.4 10.8 50.4 10.8 73.8 0z"/></svg>
+			</button>
+
 			<!-- Language: opens a menu with the app's languages (js/i18n.js) -->
 			<button id="lang-toggle" class="map-button" type="button" title="Language" aria-label="Language">
 				<svg class="ico" aria-hidden="true"><use href="#i-globe"/></svg>
-			</button>
-
-			<button id="base-map--toggle" class="map-button" title="Switch to satellite view">
-				<svg class="svg-inline--fa" viewBox="0 0 576 512" fill="currentColor" style="color: #3a3a3a;" aria-hidden="true"><path d="M264.5 5.2c14.9-6.9 32.1-6.9 47 0l218.6 101c8.5 3.9 13.9 12.4 13.9 21.8s-5.4 17.9-13.9 21.8l-218.6 101c-14.9 6.9-32.1 6.9-47 0L45.9 149.8C37.4 145.8 32 137.3 32 128s5.4-17.9 13.9-21.8L264.5 5.2zM476.9 209.6l53.2 24.6c8.5 3.9 13.9 12.4 13.9 21.8s-5.4 17.9-13.9 21.8l-218.6 101c-14.9 6.9-32.1 6.9-47 0L45.9 277.8C37.4 273.8 32 265.3 32 256s5.4-17.9 13.9-21.8l53.2-24.6 152 70.2c23.4 10.8 50.4 10.8 73.8 0l152-70.2zm-152 198.2l152-70.2 53.2 24.6c8.5 3.9 13.9 12.4 13.9 21.8s-5.4 17.9-13.9 21.8l-218.6 101c-14.9 6.9-32.1 6.9-47 0L45.9 405.8C37.4 401.8 32 393.3 32 384s5.4-17.9 13.9-21.8l53.2-24.6 152 70.2c23.4 10.8 50.4 10.8 73.8 0z"/></svg>
 			</button>
 
 			<div id="leaflet-map" class="leaflet-container" style="height: 100vh; width: 100%;"></div>
@@ -175,9 +175,7 @@
 
 				<!-- "Create" modal -->
 				<div id="sharing-modal" style="display: none;">
-					<button class="modal-close btn" id="create-modal-close" title="Close" aria-label="Close" data-i18n-attr="title aria-label">
-						<svg class="svg-inline--fa btn-icon" viewBox="0 0 384 512" fill="currentColor" aria-hidden="true"><path d="M376.6 84.5c11.3-13.6 9.5-33.8-4.1-45.1s-33.8-9.5-45.1 4.1L192 206 56.6 43.5C45.3 29.9 25.1 28.1 11.5 39.4S-3.9 70.9 7.4 84.5L150.3 256 7.4 427.5c-11.3 13.6-9.5 33.8 4.1 45.1s33.8 9.5 45.1-4.1L192 306 327.4 468.5c11.3 13.6 31.5 15.4 45.1 4.1s15.4-31.5 4.1-45.1L233.7 256 376.6 84.5z"/></svg>
-					</button>
+					<button type="button" class="modal-close share-choice__close" id="create-modal-close" title="Close" aria-label="Close" data-i18n-attr="title aria-label"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button>
 					<div class="modal-content">
 						<div class="option-button-container" style="display: flex; flex-direction: column; gap: 10px;">
 							<p style="text-align: center; margin: 0 0 16px; font-size: 1.1rem;"><strong data-i18n>“WhatsApp Maps are private community maps made with WhatsApp”</strong></p>
@@ -203,17 +201,17 @@
 									<figure class="how-gif" data-how-panel="mobile" style="display: none;">
 										<!-- hidden by js/pwa.js when the app is already installed -->
 										<figcaption id="how-install-note" data-i18n>📲 Install this app first</figcaption>
-										<img src="images/how-export-mobile.gif?v=9" width="360" height="600" loading="lazy" data-i18n-attr="alt" alt="On mobile: open the WhatsApp group, tap the three dots, More, Export chat, With media, then send it to the WhatsApp Maps app." />
+										<img src="images/how-export-mobile.gif?v=10" data-i18n-src="images/how-export-mobile.gif?v=10" width="360" height="600" loading="lazy" data-i18n-attr="alt" alt="On mobile: open the WhatsApp group, tap the three dots, More, Export chat, With media, then send it to the WhatsApp Maps app." />
 									</figure>
 									<figure class="how-gif" data-how-panel="pc" style="display: none;">
-										<img src="images/how-export-pc.gif?v=9" width="360" height="600" loading="lazy" data-i18n-attr="alt" alt="On PC: open the WhatsApp group, tap the three dots, More, Export chat, With media, send the ZIP file to yourself, then on your computer tap Import chat and pick the ZIP." />
+										<img src="images/how-export-pc.gif?v=10" data-i18n-src="images/how-export-pc.gif?v=10" width="360" height="600" loading="lazy" data-i18n-attr="alt" alt="On PC: open the WhatsApp group, tap the three dots, More, Export chat, With media, send the ZIP file to yourself, then on your computer tap Import chat and pick the ZIP." />
 									</figure>
 								</div>
 
 								<button type="button" class="how-btn" id="share-help-link" aria-expanded="false" aria-controls="share-help"><span id="share-help-emoji">👉</span> <span data-i18n>How do people collect data points in WhatsApp?</span></button>
 								<div id="share-help" class="how-gifs" style="display: none;">
 									<figure class="how-gif">
-										<img src="images/how-collect-data.gif?v=9" width="360" height="600" loading="lazy" data-i18n-attr="alt" alt="In the group chat, tap the clip, tap Location and send your current location (not live location), then take a photo." />
+										<img src="images/how-collect-data.gif?v=10" data-i18n-src="images/how-collect-data.gif?v=10" width="360" height="600" loading="lazy" data-i18n-attr="alt" alt="In the group chat, tap the clip, tap Location and send your current location (not live location), then take a photo." />
 									</figure>
 								</div>
 
@@ -222,7 +220,7 @@
 									<a href="https://github.com/UCL/wamaps/tree/v3.1" target="_blank" rel="noopener noreferrer" data-i18n>Check the code</a>. <br><br>
 									📖 <span data-i18n>Read the short articles</span>
 									<a href="https://uclexcites.blog/2024/06/26/whatsapp-maps-connecting-users-and-producers-of-ground-information/" target="_blank" rel="noopener noreferrer">WhatsApp Maps? Connecting...</a>
-									<span data-i18n>and</span>
+									<span data-i18n>and</span><br>
 									<a href="https://www.ucl.ac.uk/social-historical-sciences/news/2024/dec/first-ever-whatsapp-map" target="_blank" rel="noopener noreferrer">Is this the first-ever WhatsApp Map?</a>
 								</p>
 								<p style="text-align: center; font-size: 0.85rem; color: #4a4a4a; margin: 0;">
@@ -230,7 +228,7 @@
 								</p>
 							</div>
 
-							<p style="text-align: center; font-size: 0.7rem; color: #4a4a4a; margin: 0;" data-i18n>WhatsApp™ is a trademark of Meta. WhatsApp Maps is an independent project.</p>
+							<p style="text-align: center; font-size: 0.7rem; color: #4a4a4a; margin: 0;"><span data-i18n>WhatsApp™ is a trademark of Meta.</span><br><span data-i18n>WhatsApp Maps is an independent project.</span></p>
 						</div>
 
 						<!-- "Get in touch" form (sent through Formspree) -->
@@ -328,7 +326,7 @@
 				<summary><svg class="ico" aria-hidden="true"><use href="#i-info"/></svg><span data-i18n>Disclaimer</span></summary>
 				<p data-i18n>We have made every effort to develop an app that converts WhatsApp chats and photos into maps and reports with the highest possible accuracy. However, we cannot accept responsibility for any errors, omissions, or inconsistencies that may occur. Please always make your own judgement about the accuracy of the maps and reports and validate the information using other sources. While we take data privacy and security seriously, we cannot be held responsible for any misuse of data shared via the app. If you encounter any issues or have feedback, please reach out.</p>
 			</details>
-			<p class="view-trademark" data-i18n>WhatsApp™ is a trademark of Meta. WhatsApp Maps is an independent project.</p>
+			<p class="view-trademark"><span data-i18n>WhatsApp™ is a trademark of Meta.</span><br><span data-i18n>WhatsApp Maps is an independent project.</span></p>
 		</div>
 
 		<!-- Report: social media carousel, PDF buttons, then the report itself -->
@@ -383,7 +381,7 @@
 				<summary><svg class="ico" aria-hidden="true"><use href="#i-info"/></svg><span data-i18n>Disclaimer</span></summary>
 				<p data-i18n>We have made every effort to develop an app that converts WhatsApp chats and photos into maps and reports with the highest possible accuracy. However, we cannot accept responsibility for any errors, omissions, or inconsistencies that may occur. Please always make your own judgement about the accuracy of the maps and reports and validate the information using other sources. While we take data privacy and security seriously, we cannot be held responsible for any misuse of data shared via the app. If you encounter any issues or have feedback, please reach out.</p>
 			</details>
-			<p class="view-trademark" data-i18n>WhatsApp™ is a trademark of Meta. WhatsApp Maps is an independent project.</p>
+			<p class="view-trademark"><span data-i18n>WhatsApp™ is a trademark of Meta.</span><br><span data-i18n>WhatsApp Maps is an independent project.</span></p>
 		</div>
 
 		<!-- "Share" (bottom bar, once there is a map): what to share. "Report" opens the report view, "Map" the "Share map" view -->
@@ -421,15 +419,15 @@
 
 	<!-- The ?v= number makes browsers fetch all files of one release together.
 	     Change it (here and on the stylesheet link) whenever a file changes. -->
-	<script src="js/config.js?v=2026120357"></script>
-	<script src="js/i18n.js?v=2026120357"></script>
-	<script src="js/utils.js?v=2026120357"></script>
-	<script src="js/import_whatsapp.js?v=2026120357"></script>
-	<script src="js/map.js?v=2026120357"></script>
-	<script src="js/report.js?v=2026120357"></script>
-	<script src="js/share.js?v=2026120357"></script>
-	<script src="js/private.js?v=2026120357"></script>
-	<script src="js/pwa.js?v=2026120357"></script>
-	<script src="js/app.js?v=2026120357"></script>
+	<script src="js/config.js?v=2026120359"></script>
+	<script src="js/i18n.js?v=2026120359"></script>
+	<script src="js/utils.js?v=2026120359"></script>
+	<script src="js/import_whatsapp.js?v=2026120359"></script>
+	<script src="js/map.js?v=2026120359"></script>
+	<script src="js/report.js?v=2026120359"></script>
+	<script src="js/share.js?v=2026120359"></script>
+	<script src="js/private.js?v=2026120359"></script>
+	<script src="js/pwa.js?v=2026120359"></script>
+	<script src="js/app.js?v=2026120359"></script>
 </body>
 </html>
