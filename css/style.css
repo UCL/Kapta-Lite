@@ -3154,10 +3154,12 @@ body {
     color: var(--wa-green);
 }
 
-/* The download buttons ("Download ZIP / GeoJSON / CSV", "Download PDF") have a green border */
+/* The download buttons ("Download ZIP / GeoJSON / CSV", "Download PDF"): white, dark grey text, no border */
 #share-downloads .report-toolbar__btn,
 #report-download-pdf {
-    border: 2px solid var(--wa-green);
+    border: none;
+    background-color: #ffffff;
+    color: #3a3a3a;
 }
 
 

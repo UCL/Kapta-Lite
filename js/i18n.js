@@ -43,7 +43,7 @@ const I18N = (() => {
 		"Close": "Cerrar",
 
 		/* ---- "Create" window ---- */
-		"“WhatsApp Maps are private community maps made with WhatsApp”": "“Los WhatsApp Maps son mapas comunitarios privados hechos con WhatsApp”",
+		"“WhatsApp Maps are private community maps made with WhatsApp”": "“WhatsApp Maps son mapas comunitarios privados hechos con WhatsApp”",
 		"Install app": "Instalar app",
 		"Import chat": "Importar chat",
 		"Open demo chat": "Abrir chat demo",
@@ -55,12 +55,12 @@ const I18N = (() => {
 		"💻 On PC": "💻 En el PC",
 		"📲 Install this app first": "📲 Primero instala esta app",
 		"On mobile: open the WhatsApp group, tap the three dots, More, Export chat, With media, then send it to the WhatsApp Maps app.":
-			"En el móvil: abre el grupo de WhatsApp, toca los tres puntos, Más, Exportar chat, Incluir archivos, y envíalo a la app WhatsApp Maps.",
+			"En el móvil: abre el grupo de WhatsApp, selecciona los tres puntos, Más, Exportar chat, Incluir archivos, y envíalo a la app WhatsApp Maps.",
 		"On PC: open the WhatsApp group, tap the three dots, More, Export chat, With media, send the ZIP file to yourself, then on your computer tap Import chat and pick the ZIP.":
-			"En el PC: abre el grupo de WhatsApp, toca los tres puntos, Más, Exportar chat, Incluir archivos, envíate el archivo ZIP y, en tu ordenador, pulsa Importar chat y elige el ZIP.",
-		"How do people collect data points in WhatsApp?": "¿Cómo se recogen puntos de datos en WhatsApp?",
+			"En el PC: abre el grupo de WhatsApp, selecciona los tres puntos, Más, Exportar chat, Incluir archivos, envíate el archivo ZIP y, en tu ordenador, pulsa Importar chat y elige el ZIP.",
+		"How do people collect location data and photos in WhatsApp?": "¿Cómo se recogen datos de ubicación y fotos en WhatsApp?",
 		"In the group chat, tap the clip, tap Location and send your current location (not live location), then take a photo.":
-			"En el chat del grupo, toca el clip, toca Ubicación y envía tu ubicación actual (no la ubicación en tiempo real); después haz una foto.",
+			"En el chat del grupo, selecciona el clip, selecciona Ubicación y envía tu ubicación actual (no la ubicación en tiempo real); después haz una foto.",
 		"WhatsApp Maps cannot see the chats that you import here.": "WhatsApp Maps no puede ver los chats que importas aquí.",
 		"Check the code": "Revisa el código",
 		"Read the short articles": "Lee los artículos breves",
@@ -309,7 +309,7 @@ const I18N = (() => {
 		"📲 Install this app first": "📲 Installez d’abord cette app",
 		"On mobile: open the WhatsApp group, tap the three dots, More, Export chat, With media, then send it to the WhatsApp Maps app.": "Sur mobile : ouvrez le groupe WhatsApp, touchez les trois points, Plus, Exporter discussion, Inclure les médias, puis envoyez-la à l’app WhatsApp Maps.",
 		"On PC: open the WhatsApp group, tap the three dots, More, Export chat, With media, send the ZIP file to yourself, then on your computer tap Import chat and pick the ZIP.": "Sur PC : ouvrez le groupe WhatsApp, touchez les trois points, Plus, Exporter discussion, Inclure les médias, envoyez-vous le fichier ZIP, puis sur votre ordinateur cliquez sur Importer la discussion et choisissez le ZIP.",
-		"How do people collect data points in WhatsApp?": "Comment collecter des points de données dans WhatsApp ?",
+		"How do people collect location data and photos in WhatsApp?": "Comment collecter des données de localisation et des photos dans WhatsApp ?",
 		"In the group chat, tap the clip, tap Location and send your current location (not live location), then take a photo.": "Dans la discussion du groupe, touchez le trombone, touchez Localisation et envoyez votre position actuelle (pas la position en direct), puis prenez une photo.",
 		"WhatsApp Maps cannot see the chats that you import here.": "WhatsApp Maps ne peut pas voir les discussions que vous importez ici.",
 		"Check the code": "Voir le code",
@@ -534,7 +534,7 @@ const I18N = (() => {
 		"📲 Install this app first": "📲 Primeiro instale este app",
 		"On mobile: open the WhatsApp group, tap the three dots, More, Export chat, With media, then send it to the WhatsApp Maps app.": "No celular: abra o grupo do WhatsApp, toque nos três pontos, Mais, Exportar conversa, Incluir mídia, e envie para o app WhatsApp Maps.",
 		"On PC: open the WhatsApp group, tap the three dots, More, Export chat, With media, send the ZIP file to yourself, then on your computer tap Import chat and pick the ZIP.": "No PC: abra o grupo do WhatsApp, toque nos três pontos, Mais, Exportar conversa, Incluir mídia, envie o arquivo ZIP para você e, no computador, clique em Importar conversa e escolha o ZIP.",
-		"How do people collect data points in WhatsApp?": "Como as pessoas coletam pontos de dados no WhatsApp?",
+		"How do people collect location data and photos in WhatsApp?": "Como as pessoas coletam dados de localização e fotos no WhatsApp?",
 		"In the group chat, tap the clip, tap Location and send your current location (not live location), then take a photo.": "Na conversa do grupo, toque no clipe, toque em Localização e envie sua localização atual (não a localização em tempo real); depois tire uma foto.",
 		"WhatsApp Maps cannot see the chats that you import here.": "O WhatsApp Maps não pode ver as conversas que você importa aqui.",
 		"Check the code": "Veja o código",
