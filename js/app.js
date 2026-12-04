@@ -165,7 +165,7 @@
 	});
 
 	modalClose.addEventListener("click", closeCreateModal);
-	// Show / hide a help text; the hand points down while it is open.
+	// Show / hide a help text (the emoji numbers them: one finger, two fingers).
 	// Opening one help text collapses the other.
 	const helps = [
 		[exportHelpLink, exportHelp, $("export-help-emoji")],
@@ -174,7 +174,6 @@
 	let autoHowTimer = null;
 	const setHelp = (helpEl, emojiEl, open) => {
 		helpEl.style.display = open ? "flex" : "none";
-		emojiEl.textContent = open ? "👇" : "👉";
 		emojiEl.parentElement.setAttribute("aria-expanded", String(open));
 	};
 	helps.forEach(([link, helpEl, emojiEl]) =>
